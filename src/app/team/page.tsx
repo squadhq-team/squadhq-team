@@ -136,7 +136,8 @@ export default async function TeamPage() {
                           <input type="hidden" name="userId" value={m.id} />
                           <p className="text-xs font-semibold uppercase text-stone-500">Rolle</p>
                           <div className="flex flex-wrap gap-1.5">
-                            {ROLE_ORDER.map((r) => (
+                            {/* P13 (Vortest): „Trainer“ nur mit Rückfrage, siehe unten */}
+                            {ROLE_ORDER.filter((r) => r !== "TRAINER" || m.role === "TRAINER").map((r) => (
                               <SubmitButton
                                 key={r}
                                 name="role"
@@ -150,6 +151,27 @@ export default async function TeamPage() {
                           </div>
                           <p className="text-xs text-stone-500">{ROLE_HINT[m.role]}</p>
                         </ActionForm>
+                        {m.role !== "TRAINER" && (
+                          <details className="text-sm">
+                            <summary className="cursor-pointer text-xs font-medium text-brand-700">
+                              Zum Trainer machen …
+                            </summary>
+                            <ActionForm action={changeRoleAction} className="mt-2 space-y-2 rounded-lg bg-white p-2">
+                              <input type="hidden" name="userId" value={m.id} />
+                              <p className="text-xs text-stone-600">
+                                {m.name} darf dann alles, auch Strafen freigeben, Rollen vergeben und Mitglieder
+                                entfernen.
+                              </p>
+                              <SubmitButton
+                                name="role"
+                                value="TRAINER"
+                                className={`${btn.small} bg-ink font-semibold text-white`}
+                              >
+                                Ja, {m.name.split(" ")[0]} zum Trainer machen
+                              </SubmitButton>
+                            </ActionForm>
+                          </details>
+                        )}
                         {(m.role === "PLAYER" || m.role === "CASHIER") && (
                           <ActionForm action={setGuardianAction} className="flex flex-wrap items-end gap-2">
                             <input type="hidden" name="userId" value={m.id} />
@@ -218,6 +240,7 @@ export default async function TeamPage() {
             <ActionForm action={renameTeamAction} className="flex flex-wrap gap-2">
               <input
                 name="name"
+                aria-label="Name des Teams"
                 defaultValue={user.team.name}
                 required
                 minLength={3}

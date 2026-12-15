@@ -113,6 +113,13 @@ Lauf am 15.12.2026 gegen lokale, leere PostgreSQL-16-Testdatenbanken (nicht die 
 
 Lint, Formatierung, Typen und `npm run build` ohne Fehler. Keine Änderung am Datenbankschema.
 
+**Nachtrag 15.12.2026, kleinere Probleme aus dem internen Vortest:** P3 „Eigene Regel ergänzen“ oben im Katalog,
+P4 Treffen als „Minuten vorher“ und Frist bei kurzfristigen Terminen = Beginn, P5 „+ Ankündigung“ auf Startseite und im
+Chat, P7 „Offen je Mitglied“ oben, P8 Bestätigung „Verbucht: …“ / „Freigegeben: …“, P9 sichtbare Beschriftung der
+Zähler, P11 Text für den Kassenwart, P13 „Trainer“ nur mit Rückfrage, P14 Hinweis auf Anfangsbestand und einheitliches
+Minuszeichen, P15 Beschriftungen für Felder mit nur Platzhalter. P10 und P12 betrafen nur das Testmaterial. Neuer Stand:
+127 Unit-, 31 Komponenten- und 19 Akzeptanztests (AT-19 neu, AT-08 prüft die Bestätigung), **177 von 177 bestanden**.
+
 ## Testergebnisse P5 (23.11.2026)
 
 Lauf am 23.11.2026 auf dem Stand des Pull Requests „P5: Akzeptanztests, Testfallkatalog, Reviews, Defekte D-02 bis

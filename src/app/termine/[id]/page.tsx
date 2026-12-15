@@ -323,6 +323,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                           name="lineupPosition"
                           defaultValue={attendance?.lineupPosition ?? player.position ?? ""}
                           placeholder="Position"
+                          aria-label={`Position von ${player.name}`}
                           className="w-28 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
                         />
                         {[

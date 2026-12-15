@@ -19,13 +19,14 @@ export async function payAction(formData: FormData) {
     const method = text(formData, "method") as PaymentMethod;
     if (method !== "CASH" && method !== "PAYPAL") throw new Error("Unbekannte Zahlungsart.");
     const amount = text(formData, "amount").trim();
-    await recordPayment({
+    const info = await recordPayment({
       teamId: user.teamId,
       entryId: text(formData, "entryId"),
       actorId: user.id,
       method,
       amountCents: amount ? parseEuroToCents(amount) : undefined,
     });
+    return { info };
   });
 }
 

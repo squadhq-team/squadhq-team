@@ -190,8 +190,32 @@ async function TeamCash({
         />
       </div>
 
+      {/* P14 (Vortest): Ohne Anfangsbestand wird der Kassenstand negativ, deshalb danach fragen */}
+      {book && cash.balanceCents < 0 && cash.incomeCents === 0 && (
+        <Link
+          href="/kasse/buchung?anfangsbestand=1"
+          className="block rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200"
+        >
+          <span className="font-semibold">Kassenstand ist negativ.</span> Lag schon Geld in der Kasse, bevor ihr SquadHQ
+          benutzt habt? Dann trag es als <span className="font-semibold underline">Anfangsbestand</span> ein.
+        </Link>
+      )}
+
       {view === "offen" && (
         <>
+          {cash.balances.length > 0 && (
+            // P7 (Vortest): Übersicht je Mitglied steht oben, nicht unter allen Forderungen
+            <Card title="Offen je Mitglied">
+              <ul className="divide-y divide-stone-100 text-sm">
+                {cash.balances.map((b) => (
+                  <li key={b.id} className="flex justify-between py-2">
+                    <span>{b.name}</span>
+                    <span className="font-semibold text-red-700">{formatEuro(b.saldoCents)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Card title="Offene Forderungen">
             {cash.open.length === 0 && <EmptyState>Keine offenen Strafen oder Beiträge.</EmptyState>}
             <ul className="divide-y divide-stone-100">
@@ -291,6 +315,7 @@ async function TeamCash({
                         <input
                           name="note"
                           placeholder="Grund (z. B. Absprache, Irrtum)"
+                          aria-label={`Grund für das Stornieren (${p.player.name})`}
                           className={`${inputClass} max-w-64 py-2`}
                         />
                         <SubmitButton className={`${btn.small} text-red-700 ring-1 ring-red-300 hover:bg-red-50`}>
@@ -303,18 +328,6 @@ async function TeamCash({
               ))}
             </ul>
           </Card>
-          {cash.balances.length > 0 && (
-            <Card title="Offen je Mitglied">
-              <ul className="divide-y divide-stone-100 text-sm">
-                {cash.balances.map((b) => (
-                  <li key={b.id} className="flex justify-between py-2">
-                    <span>{b.name}</span>
-                    <span className="font-semibold text-red-700">{formatEuro(b.saldoCents)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
         </>
       )}
 
@@ -376,7 +389,19 @@ async function TeamCash({
               <p className="text-xs text-stone-500">Ausgaben</p>
             </div>
           </div>
-          {cash.transactions.length === 0 && <EmptyState>Noch keine Einnahmen oder Ausgaben gebucht.</EmptyState>}
+          {cash.transactions.length === 0 && (
+            <EmptyState>
+              Noch keine Einnahmen oder Ausgaben gebucht.
+              {book && (
+                <>
+                  {" "}
+                  <Link href="/kasse/buchung?anfangsbestand=1" className="font-medium text-brand-700 hover:underline">
+                    Anfangsbestand eintragen
+                  </Link>
+                </>
+              )}
+            </EmptyState>
+          )}
           <ul className="divide-y divide-stone-100 text-sm">
             {cash.transactions.map((t) => (
               <li

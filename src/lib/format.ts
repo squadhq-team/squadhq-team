@@ -24,7 +24,8 @@ const weekdayTime = new Intl.DateTimeFormat("de-DE", {
 });
 const dayShort = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" });
 
-export const formatEuro = (cents: number) => euro.format(cents / 100);
+/** Betrag in Euro; negative Beträge mit echtem Minuszeichen „−“, überall gleich (P14 aus dem Vortest). */
+export const formatEuro = (cents: number) => euro.format(cents / 100).replace(/^-/, "−");
 /** Anzahl mit passender Einzahl/Mehrzahl, z. B. „1 Mitglied“, „3 Mitglieder“ (Defekt D-02) */
 export const countLabel = (count: number, singular: string, plural: string) =>
   `${count} ${count === 1 ? singular : plural}`;

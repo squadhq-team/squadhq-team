@@ -1,7 +1,8 @@
-import { requireMember } from "@/lib/auth";
+import Link from "next/link";
+import { can, requireMember } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import { listMessages } from "@/services/newsService";
-import { Avatar, PageHeader } from "@/components/ui";
+import { Avatar, PageHeader, btn } from "@/components/ui";
 import { ChatAutoRefresh, ChatComposer } from "@/components/ChatClient";
 import { ActionForm, SubmitButton } from "@/components/SubmitButton";
 import { deleteMessageAction } from "../neuigkeiten/actions";
@@ -12,7 +13,16 @@ export default async function ChatPage() {
   const messages = await listMessages(user.teamId);
   return (
     <>
-      <PageHeader title="Chat" subtitle={user.team.name} />
+      <PageHeader
+        title="Chat"
+        subtitle={user.team.name}
+        action={
+          // P5 (Vortest): Ankündigungen sucht man im Chat, deshalb hier ein Weg zu den Neuigkeiten
+          <Link href="/neuigkeiten" className={`${btn.small} bg-white ring-1 ring-stone-300`}>
+            {can(user, "news.schreiben") ? "+ Ankündigung" : "Neuigkeiten"}
+          </Link>
+        }
+      />
       <ChatAutoRefresh />
       <ul className="space-y-3 pb-16 md:pb-0">
         {messages.length === 0 && (

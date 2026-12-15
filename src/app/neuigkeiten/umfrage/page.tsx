@@ -27,6 +27,7 @@ export default async function NewPollPage() {
                 name="option"
                 required={i <= 2}
                 placeholder={`Antwort ${i}${i > 2 ? " (optional)" : ""}`}
+                aria-label={`Antwort ${i}${i > 2 ? " (optional)" : ""}`}
                 className={inputClass}
               />
             ))}

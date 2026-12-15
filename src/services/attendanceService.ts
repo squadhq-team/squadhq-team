@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { PLAYER_CHOICES } from "@/domain/penalties";
 import { mayRespondFor, SQUAD_ROLES } from "@/domain/permissions";
 import { parseIcs } from "@/domain/ics";
+import { defaultResponseDeadline, meetingTimeFromMinutes } from "@/domain/termine";
 import { syncPenaltyForAttendance } from "./penaltyEngine";
 import { logAttendanceChange } from "./auditService";
 import { listSquad } from "./teamService";
@@ -102,6 +103,8 @@ export interface SessionInput {
   location?: string;
   meetingPoint?: string;
   meetingAt?: Date;
+  /** P4 (Vortest): Treffen als „Minuten vor Beginn“ (Formular); hat Vorrang vor meetingAt */
+  meetingMinutesBefore?: number;
   tasks?: string;
   notes?: string;
   opponent?: string;
@@ -115,15 +118,23 @@ const DEFAULT_TITLE: Record<EventType, string> = {
   OTHER: "Termin",
 };
 
-/** Eingaben eines Termins prüfen und vereinheitlichen. Rückmeldefrist standardmäßig 3 Stunden vor Beginn. */
+/**
+ * Eingaben eines Termins prüfen und vereinheitlichen. Rückmeldefrist standardmäßig 3 Stunden vor Beginn,
+ * bei kurzfristigen Terminen der Beginn (P4 aus dem Vortest, src/domain/termine.ts).
+ */
 function sessionData(input: SessionInput, requireFuture: boolean) {
   if (!EVENT_TYPES.includes(input.type)) throw new Error("Unbekannter Termin-Typ.");
   if (Number.isNaN(input.startsAt.getTime())) throw new Error("Bitte Datum und Uhrzeit angeben.");
   if (requireFuture && input.startsAt < new Date()) throw new Error("Der Termin muss in der Zukunft liegen.");
-  const responseDeadline = input.responseDeadline ?? new Date(input.startsAt.getTime() - 3 * 60 * 60 * 1000);
+  const responseDeadline = input.responseDeadline ?? defaultResponseDeadline(input.startsAt);
   if (Number.isNaN(responseDeadline.getTime())) throw new Error("Bitte eine gültige Rückmeldefrist angeben.");
   if (responseDeadline > input.startsAt) throw new Error("Die Rückmeldefrist muss vor dem Beginn liegen.");
-  const meetingAt = input.meetingAt && !Number.isNaN(input.meetingAt.getTime()) ? input.meetingAt : null;
+  const meetingAt =
+    input.meetingMinutesBefore !== undefined
+      ? meetingTimeFromMinutes(input.startsAt, input.meetingMinutesBefore)
+      : input.meetingAt && !Number.isNaN(input.meetingAt.getTime())
+        ? input.meetingAt
+        : null;
   if (meetingAt && meetingAt > input.startsAt) throw new Error("Der Treffpunkt muss vor dem Beginn liegen.");
   const clean = (v?: string) => v?.trim() || null;
   return {

@@ -4,6 +4,7 @@
  */
 import type { AttendanceStatus, EventType } from "@prisma/client";
 import { prisma, type Tx } from "@/lib/db";
+import { formatEuro } from "@/lib/format";
 import {
   absenceTriggerFor,
   balance,
@@ -168,8 +169,8 @@ async function getEntry(tx: Tx, teamId: string, entryId: string) {
 }
 
 /** Trainer gibt einen Vorschlag frei: Status OPEN, Fälligkeit gesetzt, zählt ab jetzt im Saldo (Akzeptanzkriterium 2). */
-export async function approvePenalty(teamId: string, entryId: string, actorId: string) {
-  await prisma.$transaction(async (tx) => {
+export async function approvePenalty(teamId: string, entryId: string, actorId: string): Promise<string> {
+  return prisma.$transaction(async (tx) => {
     const entry = await getEntry(tx, teamId, entryId);
     if (entry.status !== "PENDING_APPROVAL") throw new Error("Diese Strafe wartet nicht auf Freigabe.");
     await tx.penaltyEntry.update({
@@ -184,12 +185,18 @@ export async function approvePenalty(teamId: string, entryId: string, actorId: s
       oldStatus: entry.status,
       newStatus: "OPEN",
     });
+    return `Freigegeben: ${await playerName(tx, entry.playerId)}, ${formatEuro(entry.amountCents)}.`;
   });
 }
 
+/** Name für Bestätigungsmeldungen (P8 aus dem Vortest). */
+async function playerName(tx: Tx, playerId: string) {
+  return (await tx.user.findUnique({ where: { id: playerId }, select: { name: true } }))?.name ?? "Mitglied";
+}
+
 /** Trainer verwirft einen Vorschlag, z. B. weil die Entschuldigung nachgereicht wurde. */
-export async function discardPenalty(teamId: string, entryId: string, actorId: string) {
-  await prisma.$transaction(async (tx) => {
+export async function discardPenalty(teamId: string, entryId: string, actorId: string): Promise<string> {
+  return prisma.$transaction(async (tx) => {
     const entry = await getEntry(tx, teamId, entryId);
     if (entry.status !== "PENDING_APPROVAL") throw new Error("Diese Strafe wartet nicht auf Freigabe.");
     await tx.penaltyEntry.update({ where: { id: entryId }, data: { status: "CANCELLED" } });
@@ -201,6 +208,7 @@ export async function discardPenalty(teamId: string, entryId: string, actorId: s
       oldStatus: entry.status,
       newStatus: "CANCELLED",
     });
+    return `Verworfen: Vorschlag für ${await playerName(tx, entry.playerId)}.`;
   });
 }
 

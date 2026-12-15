@@ -26,6 +26,10 @@ export function EventForm({
   values?: Values;
   submitLabel: string;
 }) {
+  const meetingMinutes =
+    values.startsAt && values.meetingAt
+      ? Math.round((values.startsAt.getTime() - values.meetingAt.getTime()) / 60000)
+      : null;
   return (
     <ActionForm action={action} className="space-y-4">
       {values.id && <input type="hidden" name="sessionId" value={values.id} />}
@@ -69,7 +73,22 @@ export function EventForm({
             className={inputClass}
           />
         </Field>
-        <Field label="Rückmeldung bis" hint="Leer lassen = 3 Stunden vor Beginn.">
+        <Field label="Treffen (Minuten vorher)" hint="Leer lassen = kein Treffen.">
+          <input
+            name="meetingMinutes"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={1440}
+            defaultValue={meetingMinutes ?? ""}
+            placeholder="z. B. 15"
+            className={inputClass}
+          />
+        </Field>
+        <Field
+          label="Rückmeldung bis"
+          hint="Leer lassen = 3 Stunden vor Beginn, bei kurzfristigen Terminen bis Beginn."
+        >
           <input
             name="responseDeadline"
             type="datetime-local"
@@ -88,7 +107,7 @@ export function EventForm({
       </Field>
       <details
         className="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200"
-        open={Boolean(values.meetingPoint || values.meetingAt || values.tasks || values.notes)}
+        open={Boolean(values.meetingPoint || values.tasks || values.notes)}
       >
         <summary className="cursor-pointer text-sm font-semibold">Zusatzinfos: Treffpunkt, Aufgaben, Notizen</summary>
         <div className="mt-3 space-y-4">
@@ -98,14 +117,6 @@ export function EventForm({
                 name="meetingPoint"
                 defaultValue={values.meetingPoint ?? ""}
                 placeholder="z. B. Kabine 2"
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Treffen um">
-              <input
-                name="meetingAt"
-                type="datetime-local"
-                defaultValue={toBerlinInputValue(values.meetingAt)}
                 className={inputClass}
               />
             </Field>
