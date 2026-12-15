@@ -7,7 +7,7 @@ Guten Tag. Wir stellen Ihnen heute zum Abschluss SquadHQ vor, unsere Web-App fü
 
 Das Wichtigste vorweg: SquadHQ ist fertig und läuft online. Alle sechs MVPs und alle geplanten Features sind umgesetzt, auch alle Wünsche aus dem Nutzertest, 189 automatisierte Tests sind grün, und im Nutzertest mit sieben Personen aus dem TSV Kronshagen hat die App einen SUS-Wert von 88,9 erreicht.
 
-Zum Ablauf: Zuerst vergleichen wir geplant und erreicht und zeigen, was wir seit P6 umgesetzt haben. Dann stellen wir die finale Software vor, und jede Person aus unserem Team zeigt live eine Rolle. Danach diskutieren wir die Qualität anhand der Testergebnisse, fassen das Kundenfeedback zusammen, reflektieren das Projekt und zeigen zum Schluss, was wir abgeben.
+Zum Ablauf: Zuerst vergleichen wir geplant und erreicht und zeigen, was wir seit P6 umgesetzt haben. Dann stellen wir die finale Software vor, und jede Person aus unserem Team zeigt live eine Rolle. Danach diskutieren wir die Qualität anhand der Testergebnisse, fassen das Kundenfeedback zusammen, reflektieren das Projekt und schließen mit Fazit und Ausblick.
 
 ## Folie 2: Geplant vs. erreicht seit P6
 
@@ -97,12 +97,12 @@ Anders machen würden wir deshalb: früher mit Nutzertests beginnen, am besten s
 
 Unsere wichtigste Lehre: mit echten Nutzern früh und regelmäßig testen, nicht erst am Ende.
 
-## Folie 9: Übergabe
+## Folie 9: Fazit und Ausblick
 
-Zum Abschluss: Das geben wir ab.
+Zum Schluss unser Fazit.
 
-Den Code im GitHub-Repository, auf dem Hauptzweig mit grüner CI. Die lauffähige App online, mit Testkonten und einer Anleitung zum Starten im README. Dazu die Dokumentation: die Anforderungen mit Interviews, Feedback-Matrix, MVPs, Strafenkatalog und Traceability, die Architektur mit allen Diagrammen und der Namensliste, zur Qualität den Testfallkatalog, den Testbericht, das Review-Protokoll und die Coding-Guidelines, das komplette Material des Nutzertests mit Auswertung und alle Präsentationen mit Sprechtexten.
+SquadHQ ersetzt für ein Amateurteam die WhatsApp-Gruppe und den Kassenzettel: Termine, Zusagen, Strafen und die Teamkasse sind in einer App, und die App ist fertig und online. Alle sechs MVPs sind umgesetzt, 189 automatisierte Tests sind grün, im Nutzertest hat die App einen SUS-Wert von 88,9 erreicht, das gilt als „sehr gut“, und alle vier gefundenen Defekte sind behoben. Außerdem haben wir alle Hinweise und Wünsche aus dem Nutzertest umgesetzt.
 
-Der Backlog aus P6 ist vollständig umgesetzt. Rechts sehen Sie, was nach der Abgabe als Nächstes käme: die neuen Funktionen mit der Mannschaft testen, ein Kalender-Abo, das sich selbst aktualisiert, und das automatische Deployment, für das die Anleitung schon in der Dokumentation steht.
+Im Ausblick sehen wir drei nächste Schritte: die neuen Funktionen mit der Mannschaft testen, ein Kalender-Abo, das sich selbst aktualisiert, und ein automatisches Deployment nach jedem Merge.
 
 Vielen Dank für Ihre Aufmerksamkeit. Wir freuen uns auf Ihre Fragen.
