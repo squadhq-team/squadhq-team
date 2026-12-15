@@ -31,6 +31,7 @@
 | 4 Fachlogik | Spielplan-Import | Ics | `src/domain/ics.ts` |
 | 4 Fachlogik | Erinnerungs-Empfänger | Reminders | `src/domain/reminders.ts` |
 | 4 Fachlogik | Statistik-Regeln | Statistics | `src/domain/statistics.ts` |
+| 4 Fachlogik | Hinweise auf der Startseite („Läuft gerade“, Profil-Lücken) | StartHinweise | `src/domain/startHinweise.ts` |
 | 5 Datenzugriff | Datenbankzugriff | Prisma Client | `src/lib/db.ts` |
 | – | Datenbank | PostgreSQL (Supabase) | `prisma/schema.prisma` |
 | – | Supabase Auth (extern) | Supabase Auth | `src/lib/supabase.ts`, `src/middleware.ts` |
