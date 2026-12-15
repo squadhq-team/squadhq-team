@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="de" className={`${inter.variable} ${barlow.variable}`}>
       <body className="min-h-screen antialiased">
-        <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b print:hidden border-stone-200 bg-white/95 backdrop-blur">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2.5">
             <Link href={user ? (inTeam ? "/start" : "/willkommen") : "/"} className="flex min-w-0 items-center gap-2">
               <Logo className="h-8 w-8 shrink-0" />

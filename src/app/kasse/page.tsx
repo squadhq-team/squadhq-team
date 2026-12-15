@@ -96,6 +96,21 @@ export default async function CashPage({
         </div>
       )}
       {tabs.length > 1 && <Tabs items={tabs} active={view} />}
+      {seeAll && view !== "konto" && (
+        // #78 (Nutzertest): Kasse als Excel oder PDF
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="text-stone-500">Exportieren:</span>
+          <a href="/kasse/export?art=forderungen" className="font-medium text-brand-700 hover:underline">
+            Forderungen (Excel)
+          </a>
+          <a href="/kasse/export?art=kassenbuch" className="font-medium text-brand-700 hover:underline">
+            Kassenbuch (Excel)
+          </a>
+          <Link href="/kasse/bericht" className="font-medium text-brand-700 hover:underline">
+            Bericht (PDF)
+          </Link>
+        </p>
+      )}
       {view === "konto" && (
         <AccountTab
           userId={user.id}

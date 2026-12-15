@@ -431,3 +431,48 @@ test("AT-19 Treffen in Minuten vorher, Trainer-Rolle nur mit Rückfrage (Vortest
   await pia.getByText("Zum Trainer machen …").click();
   await expect(pia.getByRole("button", { name: "Ja, Pia zum Trainer machen" })).toBeVisible();
 });
+
+test("AT-20 Kalender-Export, Kasse als Excel/PDF, Saison-Übersicht (#78)", async ({ browser }) => {
+  const tina = await anmelden(browser, "trainer");
+  // Spiel anlegen, damit die Saison-Übersicht etwas zeigt
+  await tina.goto("/termine/neu");
+  await tina.getByText("Spiel", { exact: true }).click();
+  await tina.getByLabel("Gegner").fill("TSV Altenholz");
+  await tina.getByLabel("Beginn", { exact: true }).fill(tageAbHeute(5, "15:00"));
+  await tina.getByRole("button", { name: "Termin erstellen" }).click();
+  await expect(tina.getByRole("status")).toHaveText("Termin angelegt.");
+
+  // Kalender: Datei mit allen Terminen, einzelner Termin über die Termin-Seite
+  const kalender = await tina.request.get("/termine/kalender");
+  expect(kalender.headers()["content-type"]).toContain("text/calendar");
+  const ics = (await kalender.text()).replace(/\r\n /g, "");
+  expect(ics).toContain("SUMMARY:Spiel – TSV Altenholz");
+  expect(ics).toContain("SUMMARY:Sonntagstraining");
+  await expect(tina.getByRole("link", { name: "In meinen Kalender übernehmen" })).toHaveAttribute(
+    "href",
+    /\/termine\/kalender\?id=/,
+  );
+
+  // Saison-Übersicht
+  await tina.goto("/termine");
+  await tina.getByRole("link", { name: "Saison-Übersicht" }).click();
+  await expect(tina.getByRole("heading", { name: /^Saison \d{4}\/\d{2}$/ })).toBeVisible();
+  await expect(tina.getByText("gegen TSV Altenholz")).toBeVisible();
+
+  // Kasse als Excel (CSV) und als Bericht zum Drucken (PDF)
+  const kai = await anmelden(browser, "kasse");
+  const excel = await kai.request.get("/kasse/export?art=forderungen");
+  expect(excel.headers()["content-type"]).toContain("text/csv");
+  const csv = await excel.text();
+  expect(csv).toContain("Mitglied;Art;Bezeichnung");
+  expect(csv).toContain("Trikotwäsche");
+  await kai.goto("/kasse");
+  await kai.getByRole("link", { name: "Bericht (PDF)" }).click();
+  await expect(kai.getByRole("heading", { name: "Kassenbericht" })).toBeVisible();
+  await expect(kai.getByRole("button", { name: "Drucken / als PDF speichern" })).toBeVisible();
+
+  // Spieler bekommen die Team-Kasse nicht als Datei
+  const sam = await anmelden(browser, "spieler");
+  const verboten = await sam.request.get("/kasse/export?art=forderungen");
+  expect(await verboten.text()).not.toContain("Mitglied;Art;Bezeichnung");
+});

@@ -74,7 +74,23 @@ Weitere Schalter: `SITE_URL` legt die Adresse für Links in Mails fest (sonst di
 3. **Deploy** klicken. Der Build führt `prisma generate` automatisch aus.
 4. Demo-Daten zurücksetzen geht lokal mit `npm run db:reset`, solange `.env` auf die Supabase-DB zeigt.
 
-Aktuelles Deployment: https://squadhq-omega.vercel.app (Vercel-Projekt `squadhq`, Region `arn1` neben der Supabase-DB in Stockholm, siehe `vercel.json`). Auf Vercel hängt an `DATABASE_URL` zusätzlich `&connection_limit=1`, damit die Serverless-Funktionen den Pooler nicht überlasten. Das Projekt ist noch nicht mit GitHub verbunden, neue Versionen also mit `npx vercel deploy --prod` veröffentlichen.
+Aktuelles Deployment: https://squadhq-omega.vercel.app (Vercel-Projekt `squadhq`, Region `arn1` neben der Supabase-DB in Stockholm, siehe `vercel.json`). Auf Vercel hängt an `DATABASE_URL` zusätzlich `&connection_limit=1`, damit die Serverless-Funktionen den Pooler nicht überlasten. Solange das Projekt nicht mit GitHub verbunden ist (siehe nächster Abschnitt), neue Versionen mit `npx vercel --prod` veröffentlichen.
+
+## Automatisch deployen nach jedem Merge (optional, einmal einrichten)
+Statt nach jedem Merge `npx vercel --prod` auf dem eigenen PC auszuführen, kann Vercel die App selbst neu bauen, sobald
+etwas auf `main` landet. Das richtet der Besitzer des Vercel-Projekts einmal im Browser ein:
+
+1. vercel.com → Projekt `squadhq` → **Settings → Git** → **Connect Git Repository** → GitHub → `squadhq-team/squadhq-team`
+   wählen. Fragt GitHub nach Zugriff für die Organisation `squadhq-team`, dort „Install“ bzw. „Grant“ bestätigen.
+2. In **Settings → Git** prüfen: **Production Branch** = `main`.
+3. **Settings → Environment Variables**: Bei allen Variablen (vor allem `DATABASE_URL`, `DIRECT_URL`) nur
+   **Production** anhaken, nicht **Preview**. Sonst würden Vorschau-Versionen von noch nicht gemergten Pull Requests mit
+   der Live-Datenbank arbeiten. Ohne die Variablen bauen Vorschau-Versionen zwar, können aber nichts speichern.
+4. Ab jetzt: Pull Request mergen → nach etwa 2 Minuten ist die neue Version auf https://squadhq-omega.vercel.app live
+   (Status unter **Deployments**). `npx vercel --prod` ist nicht mehr nötig, funktioniert aber weiterhin.
+
+Was weiterhin von Hand bleibt: Ändert ein Pull Request das Datenbankschema, **vor** dem Merge `npx prisma db push` gegen
+die Live-Datenbank ausführen (siehe unten). Nie `npm run db:reset`.
 
 ## Datenbank aktualisieren, ohne Daten zu löschen
 Für die Live-Datenbank nach einer Schema- oder Katalogänderung:
