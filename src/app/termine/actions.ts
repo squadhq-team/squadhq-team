@@ -18,18 +18,25 @@ import { approvePenalty, discardPenalty } from "@/services/penaltyEngine";
 import { ratePlayer, removeRating } from "@/services/ratingService";
 import { notifyTeam } from "@/services/pushService";
 
-/** 1-Klick-Rückmeldung (für sich selbst oder als Stellvertreter). */
+/**
+ * 1-Klick-Rückmeldung (für sich selbst oder als Stellvertreter).
+ * #72: Knopf „Grund speichern“ schickt keinen neuen Status; dann bleibt die bisherige Antwort und nur der Grund ändert sich.
+ */
 export async function respondAction(formData: FormData) {
   await handle(formData, "/termine", async () => {
     const user = await assertMember();
+    const onlyNote = !text(formData, "status");
+    const status = text(formData, "status") || text(formData, "current");
+    if (!status) throw new Error("Bitte zuerst „Dabei“, „Fehle“, „Unsicher“ oder „Verletzt“ wählen.");
     await respond({
       teamId: user.teamId,
       actor: user,
       memberId: text(formData, "memberId") || user.id,
       sessionId: text(formData, "sessionId"),
-      status: text(formData, "status") as AttendanceStatus,
+      status: status as AttendanceStatus,
       note: formData.get("note")?.toString(),
     });
+    if (onlyNote) return { info: "Grund gespeichert." };
   });
 }
 

@@ -8,6 +8,9 @@ import { SQUAD_ROLES, generateJoinCode, normalizeJoinCode, roleChangeProblem } f
 import { STRAFENKATALOG } from "../../prisma/strafenkatalog";
 import { logMemberChange } from "./auditService";
 
+// #74: Hinweis „Profil vervollständigen“ auf der Startseite
+export { profileGaps } from "@/domain/startHinweise";
+
 /** Das Demo-Team und seine Testkonten bleiben für alle gleich: kein Austritt, kein Löschen. */
 const DEMO_LOCKED = "Im Demo-Team geht das nicht, damit es für alle zum Ausprobieren gleich bleibt.";
 

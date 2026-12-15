@@ -17,7 +17,16 @@ function urlBase64ToUint8Array(base64: string) {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
 
-export function PushToggle({ publicKey, compact = false }: { publicKey: string | null; compact?: boolean }) {
+export function PushToggle({
+  publicKey,
+  compact = false,
+  inCard = false,
+}: {
+  publicKey: string | null;
+  compact?: boolean;
+  /** kurze Fassung für die Karte „Erinnerungen einrichten“ auf der Startseite (#75) */
+  inCard?: boolean;
+}) {
   const [state, setState] = useState<State>("laden");
   const [busy, setBusy] = useState(false);
 
@@ -75,6 +84,26 @@ export function PushToggle({ publicKey, compact = false }: { publicKey: string |
   }
 
   if (state === "laden" || (compact && state !== "aus")) return null;
+  if (inCard) {
+    if (state === "an") return <span className="text-sm font-semibold text-accent">✓ An</span>;
+    if (state === "aus")
+      return (
+        <button
+          onClick={enable}
+          disabled={busy}
+          className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-ink"
+        >
+          Aktivieren
+        </button>
+      );
+    return (
+      <span className="block max-w-40 text-right text-xs text-white/70">
+        {state === "blockiert"
+          ? "Im Browser blockiert"
+          : "Geht in diesem Browser nicht. iPhone: erst „Teilen → Zum Home-Bildschirm“"}
+      </span>
+    );
+  }
   if (state === "nicht-moeglich")
     return (
       <p className="text-sm text-stone-500">

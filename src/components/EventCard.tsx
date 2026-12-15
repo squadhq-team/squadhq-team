@@ -103,6 +103,15 @@ export function EventCard({
                 note={mine?.note}
                 showNote={false}
               />
+              {/* #72: Auf der Startseite gibt es kein Grund-Feld; nach einer Absage führt ein Link dorthin */}
+              {mine && mine.status !== "ATTENDING" && (
+                <p className="mt-2 text-xs text-stone-500">
+                  {mine.note ? `Grund: ${mine.note} · ` : ""}
+                  <Link href={`/termine/${event.id}`} className="font-medium text-brand-700 hover:underline">
+                    {mine.note ? "Grund ändern" : "Grund angeben"}
+                  </Link>
+                </p>
+              )}
             </div>
           );
         })}

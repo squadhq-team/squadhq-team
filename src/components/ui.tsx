@@ -7,14 +7,17 @@ export function Card({
   children,
   action,
   className = "",
+  id,
 }: {
   title?: ReactNode;
   children: ReactNode;
   action?: ReactNode;
   className?: string;
+  /** Sprungziel, z. B. /termine/…#anwesenheit */
+  id?: string;
 }) {
   return (
-    <section className={`rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 ${className}`}>
+    <section id={id} className={`scroll-mt-20 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 ${className}`}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-2">
           {title && <h2 className="display text-lg">{title}</h2>}
