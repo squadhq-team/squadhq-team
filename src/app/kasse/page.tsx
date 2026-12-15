@@ -245,50 +245,58 @@ async function TeamCash({
                       </SubmitButton>
                     </ActionForm>
                   )}
-                  {(book || approve) && (
+                  {/* #76 (Nutzertest: Teilzahlung erst über „Mehr“ gefunden): eigener Knopf */}
+                  {book && (
+                    <details className="group mt-2 text-sm">
+                      <summary className="flex cursor-pointer list-none items-center justify-center rounded-xl bg-white px-2 py-2.5 font-semibold ring-1 ring-stone-300 hover:bg-stone-50 [&::-webkit-details-marker]:hidden">
+                        Teilzahlung
+                      </summary>
+                      <ActionForm action={payAction} className="mt-2 flex flex-wrap items-center gap-2">
+                        <input type="hidden" name="entryId" value={p.id} />
+                        <label className="sr-only" htmlFor={`teilbetrag-${p.id}`}>
+                          Gezahlter Betrag in Euro
+                        </label>
+                        <input
+                          id={`teilbetrag-${p.id}`}
+                          name="amount"
+                          inputMode="decimal"
+                          placeholder="Betrag in €, z. B. 2"
+                          required
+                          className={`${inputClass} max-w-44 py-2`}
+                        />
+                        <SubmitButton
+                          name="method"
+                          value="CASH"
+                          className={`${btn.small} bg-stone-100 hover:bg-stone-200`}
+                        >
+                          bar
+                        </SubmitButton>
+                        <SubmitButton
+                          name="method"
+                          value="PAYPAL"
+                          className={`${btn.small} bg-stone-100 hover:bg-stone-200`}
+                        >
+                          PayPal
+                        </SubmitButton>
+                      </ActionForm>
+                    </details>
+                  )}
+                  {(book || approve) && p.status === "OPEN" && (
                     <details className="mt-2 text-sm">
                       <summary className="cursor-pointer font-medium text-brand-700">
-                        Mehr: Teilzahlung, {p.kind === "LATE_FEE" ? "erlassen" : "stornieren"}
+                        Mehr: {p.kind === "LATE_FEE" ? "erlassen" : "stornieren"}
                       </summary>
-                      {book && (
-                        <ActionForm action={payAction} className="mt-2 flex flex-wrap items-center gap-2">
-                          <input type="hidden" name="entryId" value={p.id} />
-                          <input
-                            name="amount"
-                            inputMode="decimal"
-                            placeholder="Betrag in €, z. B. 10"
-                            required
-                            className={`${inputClass} max-w-44 py-2`}
-                          />
-                          <SubmitButton
-                            name="method"
-                            value="CASH"
-                            className={`${btn.small} bg-stone-100 hover:bg-stone-200`}
-                          >
-                            bar
-                          </SubmitButton>
-                          <SubmitButton
-                            name="method"
-                            value="PAYPAL"
-                            className={`${btn.small} bg-stone-100 hover:bg-stone-200`}
-                          >
-                            PayPal
-                          </SubmitButton>
-                        </ActionForm>
-                      )}
-                      {p.status === "OPEN" && (
-                        <ActionForm action={cancelPenaltyAction} className="mt-2 flex flex-wrap items-center gap-2">
-                          <input type="hidden" name="entryId" value={p.id} />
-                          <input
-                            name="note"
-                            placeholder="Grund (z. B. Absprache, Irrtum)"
-                            className={`${inputClass} max-w-64 py-2`}
-                          />
-                          <SubmitButton className={`${btn.small} text-red-700 ring-1 ring-red-300 hover:bg-red-50`}>
-                            {p.kind === "LATE_FEE" ? "Mahngebühr erlassen" : "Stornieren"}
-                          </SubmitButton>
-                        </ActionForm>
-                      )}
+                      <ActionForm action={cancelPenaltyAction} className="mt-2 flex flex-wrap items-center gap-2">
+                        <input type="hidden" name="entryId" value={p.id} />
+                        <input
+                          name="note"
+                          placeholder="Grund (z. B. Absprache, Irrtum)"
+                          className={`${inputClass} max-w-64 py-2`}
+                        />
+                        <SubmitButton className={`${btn.small} text-red-700 ring-1 ring-red-300 hover:bg-red-50`}>
+                          {p.kind === "LATE_FEE" ? "Mahngebühr erlassen" : "Stornieren"}
+                        </SubmitButton>
+                      </ActionForm>
                     </details>
                   )}
                 </li>

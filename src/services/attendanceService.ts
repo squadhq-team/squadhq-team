@@ -11,6 +11,9 @@ import { syncPenaltyForAttendance } from "./penaltyEngine";
 import { logAttendanceChange } from "./auditService";
 import { listSquad } from "./teamService";
 
+// #73: begonnene Termine („Läuft gerade“) von den kommenden trennen
+export { isRunning, splitRunning } from "@/domain/startHinweise";
+
 export const EVENT_TYPES: EventType[] = ["TRAINING", "GAME", "TOURNAMENT", "PARTY", "OTHER"];
 
 /** Termin des eigenen Teams laden oder Fehler werfen. */

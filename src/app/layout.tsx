@@ -52,6 +52,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 aria-label="Mein Profil"
               >
                 <span className="hidden text-sm font-medium sm:inline">{user.name}</span>
+                {/* #74: Profil auch am Handy beschriftet (Nutzertest: Feld „Position“ gesucht) */}
+                <span className="text-xs font-semibold text-stone-700 sm:hidden">Profil</span>
                 <Avatar name={user.name} size="sm" />
               </Link>
             )}

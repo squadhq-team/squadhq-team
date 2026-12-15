@@ -58,11 +58,23 @@ export default async function TeamPage() {
             text={`Komm in unser Team „${user.team.name}“ bei SquadHQ! Team-Code: ${user.team.joinCode}`}
             url={invite}
           />
-          <ActionForm action={regenerateCodeAction} className="mt-2 text-center">
-            <SubmitButton className="text-xs text-white/60 hover:text-white hover:underline">
-              Neuen Code erzeugen (alter wird ungültig)
-            </SubmitButton>
-          </ActionForm>
+          {/* #77 (Nutzertest: „Neuen Code erzeugen“ klingt kritisch): erst nach Rückfrage */}
+          <details className="mt-3 text-center text-xs">
+            <summary className="cursor-pointer list-none text-white/60 hover:text-white hover:underline [&::-webkit-details-marker]:hidden">
+              Code ändern …
+            </summary>
+            <div className="mt-2 space-y-2 rounded-xl bg-white/10 p-3 text-left text-sm">
+              <p>
+                Nur nötig, wenn der Code in falsche Hände geraten ist. Der alte Code und der alte Einladungslink
+                funktionieren danach nicht mehr. Wer schon im Team ist, bleibt drin.
+              </p>
+              <ActionForm action={regenerateCodeAction}>
+                <SubmitButton className={`${btn.small} w-full bg-accent font-semibold text-ink`}>
+                  Ja, neuen Code erzeugen
+                </SubmitButton>
+              </ActionForm>
+            </div>
+          </details>
         </section>
       )}
 

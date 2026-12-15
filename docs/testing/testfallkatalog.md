@@ -1,15 +1,15 @@
 # Testfallkatalog SquadHQ
 
-Stand 23.11.2026. Alle Testfälle sind automatisiert, laufen bei jedem Pull Request in der CI und lassen sich jederzeit
+Stand 15.12.2026 (neu: Regressionstests zu Nutzertest und Vortest, AT-14 bis AT-18, UT-08). Alle Testfälle sind automatisiert, laufen bei jedem Pull Request in der CI und lassen sich jederzeit
 mit demselben Ergebnis wiederholen. Ergebnisse der Läufe: [akzeptanzkriterien.md](akzeptanzkriterien.md#testergebnisse-p5-23112026).
 
 ## Drei Ebenen
 
 | Ebene | Was wird geprüft | Werkzeug | Dateien | Anzahl | Starten |
 |---|---|---|---|---|---|
-| 1 Unit | einzelne Fachregeln als reine Funktionen, ohne Datenbank und Browser | Vitest | `tests/*.test.ts` | 112 | `npm test` |
+| 1 Unit | einzelne Fachregeln als reine Funktionen, ohne Datenbank und Browser | Vitest | `tests/*.test.ts` | 121 | `npm test` |
 | 2 Komponente | ein ganzer Ablauf über die Services gegen eine echte, leere PostgreSQL-Datenbank (inkl. Audit-Log-Trigger und Prüfregeln) | Vitest | `tests/*.db.test.ts` | 31 | `RUN_DB_TESTS=1 npm test` |
-| 3 Akzeptanz | Kernabläufe aus Sicht von Trainer, Spieler und Kassenwart im echten Browser (Handy-Ansicht) gegen die gebaute App | Playwright | `tests/e2e/akzeptanz.spec.ts` | 13 | `npm run test:e2e` |
+| 3 Akzeptanz | Kernabläufe aus Sicht von Trainer, Spieler und Kassenwart im echten Browser (Handy-Ansicht) gegen die gebaute App | Playwright | `tests/e2e/akzeptanz.spec.ts` | 18 | `npm run test:e2e` |
 
 **Wiederholbarkeit:** Jeder Lauf beginnt mit demselben Ausgangszustand. Unit-Tests haben keinen Zustand. Komponententests
 legen ihr eigenes Team mit zufälligem Namen an (`tests/helpers/testTeam.ts`). Vor den Akzeptanztests wird die
@@ -42,6 +42,11 @@ Sprache Deutsch, Zeitzone Berlin. Die Testfälle bauen aufeinander auf und laufe
 | AT-11 | AK8 | Fritz registriert sich ohne Code und gründet „FC Nebenan“ | Fritz sieht weder das Dienstagstraining noch Sam in der Kasse noch Tina im Team |
 | AT-12 | Regressionstest D-03 | Franzi registriert sich mit dem Code `QQ00QQ` (gibt es nicht), danach mit dem richtigen Code | Bleibt auf `/registrieren` mit Hinweis „Diesen Team-Code gibt es nicht …“, es wird kein Konto angelegt; mit richtigem Code klappt es mit derselben E-Mail |
 | AT-13 | Regressionstest D-02 | Fritz öffnet die Team-Seite seines Teams mit 1 Mitglied | Text „FC Nebenan · 1 Mitglied“ |
+| AT-14 | #72, Regressionstest Vortest P1 | Sam öffnet das Freitagstraining, klickt erst „Fehle“, tippt danach „Arbeit“ ins Feld „Grund (optional)“ und klickt „Grund speichern“; Seite neu laden; Startseite öffnen | Meldung „Grund gespeichert.“; nach dem Neuladen steht „Arbeit“ im Feld und „Fehle“ ist gewählt; Startseite zeigt „Grund: Arbeit“ |
+| AT-15 | #73, Vortest P2 | Samstagstraining hat vor 20 Minuten begonnen; Tina öffnet die Startseite und klickt beim Samstagstraining „Anwesenheit eintragen“; Sam öffnet „Termine“ | Abschnitt „Läuft gerade: Anwesenheit eintragen“ enthält das Training, „Als Nächstes“ nicht mehr; Sprung zu „Anwesenheit bestätigen“ (`#anwesenheit`); Sam sieht „Läuft gerade“ ohne Knopf |
+| AT-16 | #74, #75 | Pia (ohne Position und Rückennummer) öffnet die Startseite, klickt „Fertig“, lädt neu; trägt über „Zum Profil“ Abwehr und 5 ein | Karte „Erinnerungen einrichten“ erscheint und bleibt nach „Fertig“ weg; Kopfzeile zeigt „Profil“; Hinweis „Profil vervollständigen“ verschwindet nach dem Speichern |
+| AT-17 | #76 | Kai legt den Beitrag „Trikotwäsche“ über 5 € an und bucht bei Sam über den Knopf „Teilzahlung“ 2 € bar | Forderung zeigt „Teilweise bezahlt“, 3,00 € offen „von 5,00 €“ |
+| AT-18 | #77 | Tina öffnet die Team-Seite und klickt „Code ändern …“, dann „Ja, neuen Code erzeugen“ | „Ja, neuen Code erzeugen“ erst nach dem Aufklappen sichtbar, mit Hinweis „… funktionieren danach nicht mehr“; Meldung „Neuer Team-Code erstellt …“; Code in der Datenbank ist ein anderer |
 
 ## Ebene 2: Komponententests (mit Datenbank)
 
@@ -65,8 +70,9 @@ Sprache Deutsch, Zeitzone Berlin. Die Testfälle bauen aufeinander auf und laufe
 | UT-05 | `features.test.ts` | REQ-SEC-01, AK9, #46, #52, #53, #54, #30, D-02 | Rechte-Tabelle je Rolle; Team-Code „ k7m-2qx “; PayPal-Eingabe „@kalle123“, Betrag 2050 Cent; Anzahl 0 bei manueller Strafe; Anzahl 1 Mitglied | nur Kassenwart verbucht, nur Trainer gibt frei; Code → „K7M2QX“; Name „kalle123“, Link `https://paypal.me/kalle123/20.50EUR`; Anzahl 0 abgelehnt; „1 Mitglied“ | 25 |
 | UT-06 | `statistics.test.ts` | #65, AK10, AK11 | Sterne 0/6/3,5; Bewertungen über mehrere Wochen; Rollen Spieler/Elternteil | ungültige Sterne abgelehnt; Schnitt und Trend ab 4 Bewertungen; Spieler sieht nur die eigenen | 21 |
 | UT-07 | `erinnerungen.test.ts` | #26 | Mitglieder mit und ohne Mail, abgeschaltet, Testkonto | Mail nur an die richtigen Adressen, je Adresse eine; Text nennt Termin, Frist, Link | 6 |
+| UT-08 | `nutzertestHinweise.test.ts` | #73, #74 | Termine 30 Min. vorbei, genau jetzt, in 10 Min., abgesagt; Profile ohne Position/Nummer, Position nur aus Leerzeichen, Trainer | begonnene, nicht abgesagte Termine „laufen gerade“, Reihenfolge bleibt; Lücken „Position“, „Rückennummer“; Trainer und Eltern ohne Hinweis | 9 |
 
-Gesamt: 112 Unit-Tests, 31 Komponententests, 13 Akzeptanztests (156).
+Gesamt: 121 Unit-Tests, 31 Komponententests, 18 Akzeptanztests (170).
 
 ## Weitere Prüfungen bei jedem Pull Request
 

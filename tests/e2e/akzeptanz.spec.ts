@@ -292,3 +292,122 @@ test("AT-13 Team-Seite zählt in Einzahl richtig (Regressionstest D-02)", async 
   await fritz.goto("/team");
   await expect(fritz.getByText("FC Nebenan · 1 Mitglied", { exact: true })).toBeVisible();
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// Regressionstests zu den Verbesserungen aus Nutzertest und internem Vortest (P6, 08.12.2026), Issues #72–#77
+// ---------------------------------------------------------------------------------------------------------------
+
+test("AT-14 Grund nach „Fehle“ nachtragen geht nicht verloren (#72, Regressionstest Vortest P1)", async ({
+  browser,
+}) => {
+  const trainer = await anmelden(browser, "trainer");
+  await trainingAnlegen(trainer, "Freitagstraining");
+
+  const sam = await anmelden(browser, "spieler");
+  await sam.goto("/termine");
+  await sam.getByRole("link", { name: /Freitagstraining/ }).click();
+  // so wie im Vortest: erst „Fehle“, danach den Grund tippen
+  await sam.getByRole("button", { name: "Fehle" }).click();
+  await expect(sam.getByRole("button", { name: /Fehle/ })).toHaveAttribute("aria-pressed", "true");
+  await sam.getByRole("textbox", { name: "Grund (optional)" }).fill("Arbeit");
+  await sam.getByRole("button", { name: "Grund speichern" }).click();
+  await expect(sam.getByRole("status")).toHaveText("Grund gespeichert.");
+
+  await sam.reload();
+  await expect(sam.getByRole("textbox", { name: "Grund (optional)" })).toHaveValue("Arbeit");
+  await expect(sam.getByRole("button", { name: /Fehle/ })).toHaveAttribute("aria-pressed", "true");
+
+  // Startseite: Grund ist zu sehen, der Trainer sieht ihn im Termin
+  await sam.goto("/start");
+  await expect(sam.locator("li").filter({ hasText: "Freitagstraining" })).toContainText("Grund: Arbeit");
+});
+
+test("AT-15 Begonnenes Training steht unter „Läuft gerade“ mit „Anwesenheit eintragen“ (#73, Vortest P2)", async ({
+  browser,
+}) => {
+  const trainer = await anmelden(browser, "trainer");
+  await trainingAnlegen(trainer, "Samstagstraining");
+  const vorZwanzigMinuten = new Date(Date.now() - 20 * 60 * 1000);
+  await db.trainingSession.updateMany({
+    where: { title: "Samstagstraining" },
+    data: { startsAt: vorZwanzigMinuten, responseDeadline: new Date(vorZwanzigMinuten.getTime() - 60 * 60 * 1000) },
+  });
+
+  await trainer.goto("/start");
+  const laeuft = trainer.locator("section", {
+    has: trainer.getByRole("heading", { name: "Läuft gerade: Anwesenheit eintragen" }),
+  });
+  await expect(laeuft).toContainText("Samstagstraining");
+  // nicht mehr unter „Als Nächstes“
+  const naechstes = trainer.locator("section", { has: trainer.getByRole("heading", { name: "Als Nächstes" }) });
+  await expect(naechstes).not.toContainText("Samstagstraining");
+
+  await laeuft
+    .locator("li")
+    .filter({ hasText: "Samstagstraining" })
+    .getByRole("link", { name: "Anwesenheit eintragen" })
+    .click();
+  await expect(trainer).toHaveURL(/#anwesenheit$/);
+  await expect(trainer.getByRole("heading", { name: "Anwesenheit bestätigen" })).toBeVisible();
+
+  // Spieler sehen den Abschnitt ohne Knopf (sie tragen keine Anwesenheit ein)
+  const sam = await anmelden(browser, "spieler");
+  await sam.goto("/termine");
+  await expect(sam.getByRole("heading", { name: "Läuft gerade", exact: true })).toBeVisible();
+  await expect(sam.getByRole("link", { name: "Anwesenheit eintragen" })).toHaveCount(0);
+});
+
+test("AT-16 Startseite bietet Erinnerungen an und erinnert ans Profil (#74, #75)", async ({ browser }) => {
+  const pia = await anmelden(browser, "spielerin");
+  await pia.goto("/start");
+  // #75: Erinnerungen beim ersten Start anbieten, „Fertig“ schließt die Karte dauerhaft (auf diesem Gerät)
+  await expect(pia.getByRole("heading", { name: "Erinnerungen einrichten" })).toBeVisible();
+  await pia.getByRole("button", { name: "Fertig" }).click();
+  await expect(pia.getByRole("heading", { name: "Erinnerungen einrichten" })).toHaveCount(0);
+  await pia.reload();
+  await expect(pia.getByRole("heading", { name: "Hallo Pia" })).toBeVisible();
+  await expect(pia.getByRole("heading", { name: "Erinnerungen einrichten" })).toHaveCount(0);
+
+  // #74: Profil ist in der Kopfzeile beschriftet, der Hinweis verschwindet, wenn Position und Nummer eingetragen sind
+  await expect(pia.getByRole("link", { name: "Mein Profil" })).toContainText("Profil");
+  await expect(pia.getByText("Profil vervollständigen")).toBeVisible();
+  await pia.getByRole("link", { name: "Zum Profil" }).click();
+  await pia.getByLabel("Position").fill("Abwehr");
+  await pia.getByLabel("Rückennr.").fill("5");
+  await pia.getByRole("button", { name: "Speichern" }).click();
+  await expect(pia.getByRole("status")).toHaveText("Profil gespeichert.");
+  await pia.goto("/start");
+  await expect(pia.getByRole("heading", { name: "Hallo Pia" })).toBeVisible();
+  await expect(pia.getByText("Profil vervollständigen")).toHaveCount(0);
+});
+
+test("AT-17 Teilzahlung über eigenen Knopf (#76)", async ({ browser }) => {
+  const kai = await anmelden(browser, "kasse");
+  await kai.goto("/kasse/beitrag");
+  await kai.getByLabel("Bezeichnung").fill("Trikotwäsche");
+  await kai.getByLabel("Betrag je Mitglied in €").fill("5");
+  await kai.getByRole("button", { name: "Beitrag anlegen" }).click();
+  await expect(kai.getByRole("status")).toContainText("Beitrag für");
+
+  await kai.goto("/kasse");
+  const forderung = kai.locator("li").filter({ hasText: "Trikotwäsche" }).filter({ hasText: PERSONEN.spieler.name });
+  await forderung.getByText("Teilzahlung", { exact: true }).click();
+  await forderung.getByLabel("Gezahlter Betrag in Euro").fill("2");
+  await forderung.getByRole("button", { name: "bar", exact: true }).click();
+  await expect(forderung).toContainText("Teilweise bezahlt");
+  await expect(forderung).toContainText("3,00 €");
+  await expect(forderung).toContainText("von 5,00 €");
+});
+
+test("AT-18 Neuer Team-Code erst nach Rückfrage (#77)", async ({ browser }) => {
+  const tina = await anmelden(browser, "trainer");
+  await tina.goto("/team");
+  const ja = tina.getByRole("button", { name: "Ja, neuen Code erzeugen" });
+  await expect(ja).toBeHidden();
+  await tina.getByText("Code ändern …").click();
+  await expect(tina.getByText("funktionieren danach nicht mehr")).toBeVisible();
+  await ja.click();
+  await expect(tina.getByRole("status")).toHaveText("Neuer Team-Code erstellt. Der alte gilt nicht mehr.");
+  const neu = await db.team.findFirstOrThrow({ where: { name: TEAM } });
+  expect(neu.joinCode).not.toBe(teamCode);
+});

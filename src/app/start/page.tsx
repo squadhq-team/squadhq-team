@@ -1,26 +1,29 @@
 import Link from "next/link";
 import { can, requireMember } from "@/lib/auth";
 import { formatDateTime, formatEuro } from "@/lib/format";
-import { countResponses, listMissingResponses, listUpcoming } from "@/services/attendanceService";
-import { listRespondents, listSquad } from "@/services/teamService";
+import { countResponses, listMissingResponses, listUpcoming, splitRunning } from "@/services/attendanceService";
+import { listRespondents, listSquad, profileGaps } from "@/services/teamService";
 import { getPlayerAccount, listPendingForTeam } from "@/services/penaltyEngine";
 import { isPollOpen, listAnnouncements, listPolls } from "@/services/newsService";
 import { pushPublicKey } from "@/services/pushService";
+import { mailConfigured } from "@/services/mailService";
 import { EventCard } from "@/components/EventCard";
+import { RunningEvents } from "@/components/RunningEvents";
 import { AnnouncementCard, PollCard } from "@/components/NewsCards";
-import { PushToggle } from "@/components/PushToggle";
+import { ProfileHint, ReminderOffer } from "@/components/StartHinweise";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
 
 /**
  * Startseite für alle Rollen: Erinnerungen (#26), nächste Termine mit 1-Klick-Zusage, Kassenstand,
  * offene Strafvorschläge (Trainer), Neuigkeiten (#49) und laufende Umfragen (#50).
+ * Aus Nutzertest und Vortest (P6): „Läuft gerade“ (#73), „Profil vervollständigen“ (#74), Erinnerungen anbieten (#75).
  */
 export default async function StartPage() {
   const user = await requireMember();
   const respondents = await listRespondents(user);
   const ids = respondents.map((r) => r.id);
-  const [events, squad, missing, accounts, pending, announcements, polls] = await Promise.all([
-    listUpcoming(user.teamId, 3),
+  const [comingAndRunning, squad, missing, accounts, pending, announcements, polls] = await Promise.all([
+    listUpcoming(user.teamId, 4),
     listSquad(user.teamId),
     listMissingResponses(user.teamId, ids),
     Promise.all(respondents.map(async (r) => ({ member: r, account: await getPlayerAccount(user.teamId, r.id) }))),
@@ -30,10 +33,15 @@ export default async function StartPage() {
   ]);
   const openPolls = polls.filter((p) => isPollOpen(p)).slice(0, 2);
   const isTrainer = can(user, "team.verwalten");
+  // #73: Begonnene Termine stehen unter „Läuft gerade“ (mit „Anwesenheit eintragen“), nicht unter „Als Nächstes“
+  const { running, next } = splitRunning(comingAndRunning);
+  const events = next.slice(0, 3);
 
   return (
     <>
       <h1 className="display text-3xl">Hallo {user.name.split(" ")[0]}</h1>
+
+      <RunningEvents events={running} canConfirm={can(user, "anwesenheit.bestaetigen")} />
 
       {missing.length > 0 && (
         <Link href={`/termine/${missing[0].id}`} className="block rounded-2xl bg-accent p-4 text-ink shadow-sm">
@@ -58,7 +66,14 @@ export default async function StartPage() {
         </Link>
       )}
 
-      <PushToggle publicKey={pushPublicKey()} compact />
+      <ProfileHint userId={user.id} gaps={profileGaps(user)} />
+
+      <ReminderOffer
+        userId={user.id}
+        publicKey={pushPublicKey()}
+        emailAvailable={Boolean(user.email) && mailConfigured()}
+        emailOn={user.emailReminders}
+      />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">

@@ -91,6 +91,28 @@ Dazu kommen Reviews und Inspektionen nach dem [Review-Protokoll](review-protokol
 Personen nach dem [Leitfaden](nutzertest/leitfaden.md). Jeder gefundene Fehler bekommt ein Issue mit Label `bug`, eine
 Nummer D-xx in der Tabelle „Gefundene Defekte“ und einen Regressionstest, der ohne die Behebung fehlschlägt.
 
+## Testergebnisse vor der Abgabe (15.12.2026): Verbesserungen aus Nutzertest und Vortest
+
+Umgesetzt wurden die Konsequenzen aus der P6-Präsentation (Nutzertest 08.12.2026 und interner Vortest), jede mit Issue
+und Regressionstest: Grund bei der Absage ([#72](https://github.com/squadhq-team/squadhq-team/issues/72), Vortest P1),
+„Läuft gerade: Anwesenheit eintragen“ ([#73](https://github.com/squadhq-team/squadhq-team/issues/73), Vortest P2),
+Profil-Hinweis ([#74](https://github.com/squadhq-team/squadhq-team/issues/74)), Erinnerungen beim ersten Start
+([#75](https://github.com/squadhq-team/squadhq-team/issues/75)), Teilzahlung-Knopf
+([#76](https://github.com/squadhq-team/squadhq-team/issues/76)), Rückfrage beim neuen Team-Code
+([#77](https://github.com/squadhq-team/squadhq-team/issues/77)). Kalender-/Kassen-Export und Saison-Übersicht stehen im
+Backlog ([#78](https://github.com/squadhq-team/squadhq-team/issues/78)).
+
+Lauf am 15.12.2026 gegen lokale, leere PostgreSQL-16-Testdatenbanken (nicht die Live-Datenbank):
+
+| Ebene | Neu | Tests | Ergebnis |
+|---|---|---|---|
+| Unit | tests/nutzertestHinweise.test.ts (UT-08) | 121 | bestanden |
+| Komponente (mit DB) | – | 31 | bestanden |
+| Akzeptanz (Browser) | AT-14 bis AT-18 | 18 | bestanden |
+| **Summe** | | **170** | **170 bestanden** |
+
+Lint, Formatierung, Typen und `npm run build` ohne Fehler. Keine Änderung am Datenbankschema.
+
 ## Testergebnisse P5 (23.11.2026)
 
 Lauf am 23.11.2026 auf dem Stand des Pull Requests „P5: Akzeptanztests, Testfallkatalog, Reviews, Defekte D-02 bis

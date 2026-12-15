@@ -158,7 +158,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       )}
 
       {confirm && (
-        <Card title="Anwesenheit bestätigen">
+        <Card id="anwesenheit" title="Anwesenheit bestätigen">
           <p className="mb-2 text-xs text-stone-500">
             Unentschuldigt erzeugt automatisch einen Strafvorschlag
             {session.type === "TRAINING" ? " (Pos. 8)" : isGame ? " (Pos. 9)" : " (bei diesem Termin-Typ nicht)"}, den
