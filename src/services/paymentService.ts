@@ -33,9 +33,12 @@ export async function recordPayment(params: {
   actorId: string;
   method: PaymentMethod;
   amountCents?: number;
-}) {
-  await prisma.$transaction(async (tx) => {
-    const entry = await tx.penaltyEntry.findFirst({ where: { id: params.entryId, teamId: params.teamId } });
+}): Promise<string> {
+  return prisma.$transaction(async (tx) => {
+    const entry = await tx.penaltyEntry.findFirst({
+      where: { id: params.entryId, teamId: params.teamId },
+      include: { player: { select: { name: true } } },
+    });
     if (!entry) throw new Error("Diese Forderung gibt es in deinem Team nicht.");
     const result = applyPayment(entry, params.method, params.amountCents);
     await tx.penaltyEntry.update({
@@ -52,6 +55,11 @@ export async function recordPayment(params: {
       amountCents: result.bookedCents,
       note: `${formatEuro(result.bookedCents)} ${params.method === "CASH" ? "bar" : "per PayPal"}`,
     });
+    // P8 (Vortest): Bestätigung, damit man sieht, was verbucht wurde
+    const rest = entry.amountCents - result.paidCents;
+    return `Verbucht: ${entry.player.name}, ${formatEuro(result.bookedCents)} ${params.method === "CASH" ? "bar" : "per PayPal"}${
+      rest > 0 ? `, noch ${formatEuro(rest)} offen` : ""
+    }.`;
   });
 }
 

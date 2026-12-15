@@ -11,7 +11,7 @@ import { EventCard } from "@/components/EventCard";
 import { RunningEvents } from "@/components/RunningEvents";
 import { AnnouncementCard, PollCard } from "@/components/NewsCards";
 import { ProfileHint, ReminderOffer } from "@/components/StartHinweise";
-import { ButtonLink, Card, EmptyState } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, btn } from "@/components/ui";
 
 /**
  * Startseite für alle Rollen: Erinnerungen (#26), nächste Termine mit 1-Klick-Zusage, Kassenstand,
@@ -109,7 +109,7 @@ export default async function StartPage() {
       {accounts.map(({ member, account }) => (
         <Link
           key={member.id}
-          href={member.id === user.id ? "/kasse" : `/kasse?mitglied=${member.id}`}
+          href={member.id === user.id ? "/kasse?ansicht=konto" : `/kasse?ansicht=konto&mitglied=${member.id}`}
           className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5"
         >
           <span>
@@ -117,7 +117,12 @@ export default async function StartPage() {
               {member.id === user.id ? "Mein Kassenkonto" : `Kasse ${member.name}`}
             </span>
             <span className="text-sm text-stone-500">
-              {account.saldoCents > 0 ? "Offener Betrag, bitte beim Kassenwart zahlen" : "Alles bezahlt"}
+              {account.saldoCents <= 0
+                ? "Alles bezahlt"
+                : member.id === user.id && can(user, "kasse.buchen")
+                  ? // P11 (Vortest): Der Kassenwart zahlt nicht „beim Kassenwart“, sondern verbucht selbst
+                    "Offener Betrag: bar in die Kasse oder per PayPal, dann selbst verbuchen"
+                  : "Offener Betrag, bitte beim Kassenwart zahlen"}
             </span>
           </span>
           <span className={`display text-2xl ${account.saldoCents > 0 ? "text-red-700" : "text-brand-700"}`}>
@@ -130,9 +135,16 @@ export default async function StartPage() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="display text-xl">Neuigkeiten</h2>
-            <Link href="/neuigkeiten" className="text-sm font-medium text-brand-700 hover:underline">
-              {can(user, "news.schreiben") ? "Alle & neu schreiben" : "Alle ansehen"}
-            </Link>
+            {can(user, "news.schreiben") ? (
+              // P5 (Vortest): Ankündigung schreiben als sichtbarer Knopf statt kleinem Link
+              <Link href="/neuigkeiten" className={`${btn.small} bg-ink text-white`}>
+                + Ankündigung
+              </Link>
+            ) : (
+              <Link href="/neuigkeiten" className="text-sm font-medium text-brand-700 hover:underline">
+                Alle ansehen
+              </Link>
+            )}
           </div>
           {openPolls.map((p) => (
             <PollCard key={p.id} poll={p} userId={user.id} canClose={false} />

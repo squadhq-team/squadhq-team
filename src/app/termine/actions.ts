@@ -50,6 +50,12 @@ function readSession(formData: FormData): SessionInput {
     location: text(formData, "location"),
     meetingPoint: text(formData, "meetingPoint"),
     meetingAt: optionalDate("meetingAt"),
+    // P4 (Vortest): „Treffen … Minuten vorher“ direkt unter Beginn; leer = kein Treffen
+    meetingMinutesBefore: formData.has("meetingMinutes")
+      ? text(formData, "meetingMinutes").trim()
+        ? Number(text(formData, "meetingMinutes"))
+        : 0
+      : undefined,
     tasks: text(formData, "tasks"),
     notes: text(formData, "notes"),
     opponent: text(formData, "opponent"),
@@ -164,7 +170,7 @@ export async function setLineupAction(formData: FormData) {
 export async function approveAction(formData: FormData) {
   await handle(formData, "/kasse", async () => {
     const user = await assertMember("strafen.freigeben");
-    await approvePenalty(user.teamId, text(formData, "entryId"), user.id);
+    return { info: await approvePenalty(user.teamId, text(formData, "entryId"), user.id) };
   });
 }
 
@@ -172,7 +178,7 @@ export async function approveAction(formData: FormData) {
 export async function discardAction(formData: FormData) {
   await handle(formData, "/kasse", async () => {
     const user = await assertMember("strafen.freigeben");
-    await discardPenalty(user.teamId, text(formData, "entryId"), user.id);
+    return { info: await discardPenalty(user.teamId, text(formData, "entryId"), user.id) };
   });
 }
 

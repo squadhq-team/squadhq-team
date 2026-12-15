@@ -29,6 +29,31 @@ export default async function CatalogPage() {
         }
         back={{ href: "/kasse", label: "Kasse" }}
       />
+      {edit && (
+        // P3 (Vortest): „Eigene Regel ergänzen“ steht oben statt nach allen Einträgen, aufklappbar
+        <details className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+          <summary className="display cursor-pointer text-lg">+ Eigene Regel ergänzen</summary>
+          <p className="mt-2 text-sm text-stone-600">
+            Erst unten nachsehen, ob es die Regel schon gibt (z. B. Verspätung 13A–13C). Bestehende Regeln lassen sich
+            antippen und ändern.
+          </p>
+          <ActionForm action={addRuleAction} className="mt-3 space-y-3">
+            <Field label="Bezeichnung">
+              <input name="title" required placeholder="z. B. Schienbeinschoner vergessen" className={inputClass} />
+            </Field>
+            <Field label="Betrag in €">
+              <input
+                name="amount"
+                inputMode="decimal"
+                required
+                placeholder="z. B. 3"
+                className={`${inputClass} max-w-32`}
+              />
+            </Field>
+            <SubmitButton className={btn.primary}>Ergänzen</SubmitButton>
+          </ActionForm>
+        </details>
+      )}
       <Card>
         <ul className="divide-y divide-stone-100">
           {rules.map((r) => (
@@ -41,7 +66,13 @@ export default async function CatalogPage() {
                   <ActionForm action={updateRuleAction} className="mt-3 space-y-3 rounded-xl bg-stone-50 p-3">
                     <input type="hidden" name="ruleId" value={r.id} />
                     <Field label="Bezeichnung">
-                      <input name="title" defaultValue={r.title} required className={inputClass} />
+                      <input
+                        name="title"
+                        defaultValue={r.title}
+                        required
+                        aria-label={`Bezeichnung von „${r.title}“`}
+                        className={inputClass}
+                      />
                     </Field>
                     <div className="flex flex-wrap items-end gap-3">
                       <Field label="Betrag in €">
@@ -49,6 +80,7 @@ export default async function CatalogPage() {
                           name="amount"
                           inputMode="decimal"
                           defaultValue={(r.amountCents / 100).toFixed(2).replace(".", ",")}
+                          aria-label={`Betrag in € für „${r.title}“`}
                           className={`${inputClass} max-w-32`}
                         />
                       </Field>
@@ -74,25 +106,6 @@ export default async function CatalogPage() {
           ))}
         </ul>
       </Card>
-      {edit && (
-        <Card title="Eigene Regel ergänzen">
-          <ActionForm action={addRuleAction} className="space-y-3">
-            <Field label="Bezeichnung">
-              <input name="title" required placeholder="z. B. Schienbeinschoner vergessen" className={inputClass} />
-            </Field>
-            <Field label="Betrag in €">
-              <input
-                name="amount"
-                inputMode="decimal"
-                required
-                placeholder="z. B. 3"
-                className={`${inputClass} max-w-32`}
-              />
-            </Field>
-            <SubmitButton className={btn.primary}>Ergänzen</SubmitButton>
-          </ActionForm>
-        </Card>
-      )}
     </>
   );
 }

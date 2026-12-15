@@ -58,13 +58,18 @@ describe.skipIf(!run)("P4-Abläufe (MVP-1, MVP-4, MVP-5, MVP-6, Registrierung)",
     const entry = await prisma.penaltyEntry.findFirstOrThrow({
       where: { sessionId, playerId, status: "PENDING_APPROVAL" },
     });
-    await approvePenalty(teamId, entry.id, trainerId);
+    // P8 (Vortest): jede Buchung liefert eine Bestätigung mit Name, Betrag und Rest
+    expect(await approvePenalty(teamId, entry.id, trainerId)).toMatch(/^Freigegeben: .+, 20,00\s€\.$/);
 
-    await recordPayment({ teamId, entryId: entry.id, actorId: cashierId, method: "CASH", amountCents: 500 });
+    expect(
+      await recordPayment({ teamId, entryId: entry.id, actorId: cashierId, method: "CASH", amountCents: 500 }),
+    ).toMatch(/^Verbucht: .+, 5,00\s€ bar, noch 15,00\s€ offen\.$/);
     const partial = await prisma.penaltyEntry.findUniqueOrThrow({ where: { id: entry.id } });
     expect(partial).toMatchObject({ status: "PARTIAL", paidCents: 500, method: "CASH" });
 
-    await recordPayment({ teamId, entryId: entry.id, actorId: cashierId, method: "PAYPAL" });
+    expect(await recordPayment({ teamId, entryId: entry.id, actorId: cashierId, method: "PAYPAL" })).toMatch(
+      /^Verbucht: .+, 15,00\s€ per PayPal\.$/,
+    );
     const after = await prisma.penaltyEntry.findUniqueOrThrow({
       where: { id: entry.id },
       include: { auditLog: { orderBy: { createdAt: "asc" } } },

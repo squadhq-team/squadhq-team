@@ -133,7 +133,8 @@ function Count({ icon, value, label, className }: { icon: string; value: number;
     <span className={`flex items-center gap-1 font-semibold ${className}`} title={`${value} ${label}`}>
       <span aria-hidden>{icon}</span>
       {value}
-      <span className="sr-only">{label}</span>
+      {/* P9 (Vortest): Beschriftung sichtbar, nicht nur Symbole */}
+      <span className="text-xs font-normal">{label}</span>
     </span>
   );
 }

@@ -44,6 +44,7 @@ export function ChatComposer() {
           name="body"
           autoComplete="off"
           placeholder="Nachricht an das Team"
+          aria-label="Nachricht an das Team"
           maxLength={2000}
           className="flex-1 rounded-full border border-stone-300 px-4 py-2.5 text-base focus:border-brand-600 focus:outline-none sm:text-sm"
         />

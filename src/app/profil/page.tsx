@@ -95,6 +95,7 @@ export default async function ProfilePage() {
               minLength={8}
               required
               placeholder="Neues Passwort"
+              aria-label="Neues Passwort"
               className={inputClass}
             />
             <input
@@ -104,6 +105,7 @@ export default async function ProfilePage() {
               minLength={8}
               required
               placeholder="Wiederholen"
+              aria-label="Neues Passwort wiederholen"
               className={inputClass}
             />
             <SubmitButton className={btn.secondary}>Passwort ändern</SubmitButton>
@@ -136,7 +138,12 @@ export default async function ProfilePage() {
               Konto löschen: Name, E-Mail, Telefon und Anmeldung werden entfernt. Strafen bleiben anonym als „Gelöschtes
               Mitglied“ in der Kasse, damit sie nachvollziehbar bleibt.
             </p>
-            <input name="confirm" placeholder="Zur Bestätigung LÖSCHEN eingeben" className={inputClass} />
+            <input
+              name="confirm"
+              placeholder="Zur Bestätigung LÖSCHEN eingeben"
+              aria-label="Zur Bestätigung LÖSCHEN eingeben"
+              className={inputClass}
+            />
             <SubmitButton className={btn.danger}>Konto endgültig löschen</SubmitButton>
           </ActionForm>
         )}

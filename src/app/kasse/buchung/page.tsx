@@ -3,9 +3,14 @@ import { Card, Field, PageHeader, btn, inputClass } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/SubmitButton";
 import { addTransactionAction } from "../actions";
 
-/** #53: Einnahme oder Ausgabe ins Kassenbuch eintragen. */
-export default async function TransactionPage() {
+/** #53: Einnahme oder Ausgabe ins Kassenbuch eintragen. Mit ?anfangsbestand=1 vorausgefüllt als Anfangsbestand (P14). */
+export default async function TransactionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ anfangsbestand?: string }>;
+}) {
   await requireMember("kasse.buchen");
+  const start = (await searchParams).anfangsbestand === "1";
   return (
     <>
       <PageHeader title="Einnahme oder Ausgabe" back={{ href: "/kasse?ansicht=kassenbuch", label: "Kassenbuch" }} />
@@ -21,7 +26,7 @@ export default async function TransactionPage() {
                   type="radio"
                   name="direction"
                   value={o.v}
-                  defaultChecked={o.v === "EXPENSE"}
+                  defaultChecked={o.v === (start ? "INCOME" : "EXPENSE")}
                   className="peer sr-only"
                 />
                 <span
@@ -36,7 +41,13 @@ export default async function TransactionPage() {
             <input name="amount" inputMode="decimal" required placeholder="z. B. 18,50" className={inputClass} />
           </Field>
           <Field label="Wofür?">
-            <input name="description" required placeholder="z. B. Getränke nach dem Heimspiel" className={inputClass} />
+            <input
+              name="description"
+              required
+              defaultValue={start ? "Anfangsbestand der Kasse" : ""}
+              placeholder="z. B. Getränke nach dem Heimspiel"
+              className={inputClass}
+            />
           </Field>
           <Field label="Datum" hint="Leer lassen = heute.">
             <input name="bookedAt" type="date" className={inputClass} />

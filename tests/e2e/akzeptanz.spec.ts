@@ -118,7 +118,7 @@ test("AT-03 Trainer macht ein Mitglied zum Kassenwart (REQ-SEC-01)", async ({ br
   const page = await anmelden(browser, "trainer");
   await page.goto("/team");
   const kai = mitglied(page, PERSONEN.kasse.name);
-  await kai.locator("summary").click();
+  await kai.getByText("Verwalten", { exact: true }).click();
   await kai.getByRole("button", { name: "Kassenwart" }).click();
   await expect(page.getByRole("status")).toHaveText("Rolle geändert.");
   await expect(page.getByRole("heading", { name: "Kassenwart (1)" })).toBeVisible();
@@ -205,6 +205,8 @@ test("AT-08 Kassenwart verbucht die Zahlung bar, das Konto des Spielers ist ausg
   await kai.goto("/kasse");
   const forderung = kai.locator("li").filter({ hasText: "Pos. 8" }).filter({ hasText: PERSONEN.spieler.name });
   await forderung.getByRole("button", { name: "Bezahlt (bar)" }).click();
+  // P8 (Vortest): Bestätigung mit Name und Betrag
+  await expect(kai.getByRole("status")).toHaveText(/^Verbucht: Sam Spieler, 20,00\s€ bar\.$/);
   await expect(kai.getByRole("heading", { name: "Offene Forderungen" })).toBeVisible();
   await expect(kai.getByText("Keine offenen Strafen oder Beiträge.")).toBeVisible();
 
@@ -410,4 +412,22 @@ test("AT-18 Neuer Team-Code erst nach Rückfrage (#77)", async ({ browser }) => 
   await expect(tina.getByRole("status")).toHaveText("Neuer Team-Code erstellt. Der alte gilt nicht mehr.");
   const neu = await db.team.findFirstOrThrow({ where: { name: TEAM } });
   expect(neu.joinCode).not.toBe(teamCode);
+});
+
+test("AT-19 Treffen in Minuten vorher, Trainer-Rolle nur mit Rückfrage (Vortest P4, P13)", async ({ browser }) => {
+  const tina = await anmelden(browser, "trainer");
+  await tina.goto("/termine/neu");
+  await tina.getByRole("textbox", { name: /^Titel/ }).fill("Sonntagstraining");
+  await tina.getByLabel("Beginn", { exact: true }).fill(tageAbHeute(4, "10:00"));
+  await tina.getByLabel("Treffen (Minuten vorher)").fill("15");
+  await tina.getByRole("button", { name: "Termin erstellen" }).click();
+  await expect(tina.getByRole("status")).toHaveText("Termin angelegt.");
+  await expect(tina.getByText("09:45")).toBeVisible();
+
+  await tina.goto("/team");
+  const pia = mitglied(tina, PERSONEN.spielerin.name);
+  await pia.getByText("Verwalten", { exact: true }).click();
+  await expect(pia.getByRole("button", { name: "Trainer", exact: true })).toHaveCount(0);
+  await pia.getByText("Zum Trainer machen …").click();
+  await expect(pia.getByRole("button", { name: "Ja, Pia zum Trainer machen" })).toBeVisible();
 });
