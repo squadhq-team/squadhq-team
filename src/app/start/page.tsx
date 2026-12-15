@@ -6,17 +6,20 @@ import { listRespondents, listSquad, profileGaps } from "@/services/teamService"
 import { getPlayerAccount, listPendingForTeam } from "@/services/penaltyEngine";
 import { isPollOpen, listAnnouncements, listPolls } from "@/services/newsService";
 import { pushPublicKey } from "@/services/pushService";
+import { getPlayerRatings } from "@/services/ratingService";
 import { mailConfigured } from "@/services/mailService";
 import { EventCard } from "@/components/EventCard";
 import { RunningEvents } from "@/components/RunningEvents";
 import { AnnouncementCard, PollCard } from "@/components/NewsCards";
 import { ProfileHint, ReminderOffer } from "@/components/StartHinweise";
 import { ButtonLink, Card, EmptyState, btn } from "@/components/ui";
+import { Stars } from "@/components/Rating";
 
 /**
  * Startseite für alle Rollen: Erinnerungen (#26), nächste Termine mit 1-Klick-Zusage, Kassenstand,
  * offene Strafvorschläge (Trainer), Neuigkeiten (#49) und laufende Umfragen (#50).
  * Aus Nutzertest und Vortest (P6): „Läuft gerade“ (#73), „Profil vervollständigen“ (#74), Erinnerungen anbieten (#75).
+ * Spieler: „Meine Leistung“ mit der letzten Bewertung (#65), weil die Bewertungen unter Team → Statistik schwer zu finden waren.
  */
 export default async function StartPage() {
   const user = await requireMember();
@@ -36,6 +39,9 @@ export default async function StartPage() {
   // #73: Begonnene Termine stehen unter „Läuft gerade“ (mit „Anwesenheit eintragen“), nicht unter „Als Nächstes“
   const { running, next } = splitRunning(comingAndRunning);
   const events = next.slice(0, 3);
+  // #65: Wer zum Kader gehört, sieht hier seine letzte Bewertung (nur die eigene, siehe RatingService)
+  const myRatings = can(user, "kader") ? await getPlayerRatings(user, user.id) : null;
+  const lastRating = myRatings?.ratings[0];
 
   return (
     <>
@@ -130,6 +136,26 @@ export default async function StartPage() {
           </span>
         </Link>
       ))}
+
+      {myRatings && (
+        <Link
+          href={`/team/statistik/${user.id}`}
+          className="block rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 hover:bg-stone-50"
+        >
+          <span className="flex items-center justify-between gap-2">
+            <span className="display text-lg">Meine Leistung</span>
+            {lastRating && <Stars value={lastRating.stars} className="text-xl" />}
+          </span>
+          <span className="block text-sm text-stone-500">
+            {lastRating
+              ? `Letzte Bewertung: ${lastRating.session.title}, ${formatDateTime(lastRating.session.startsAt)}`
+              : "Noch keine Bewertung vom Trainer. Sie erscheint hier nach Training oder Spiel."}
+          </span>
+          {lastRating?.note && (
+            <span className="mt-1 block whitespace-pre-line text-sm text-stone-700">„{lastRating.note}“</span>
+          )}
+        </Link>
+      )}
 
       {(announcements.length > 0 || openPolls.length > 0 || can(user, "news.schreiben")) && (
         <section className="space-y-3">

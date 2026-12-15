@@ -42,7 +42,7 @@ export default async function TeamPage() {
         subtitle={`${user.team.name} · ${countLabel(members.length, "Mitglied", "Mitglieder")}`}
         action={
           <Link href="/team/statistik" className={`${btn.small} bg-white ring-1 ring-stone-300`}>
-            Statistik
+            Statistik & Bewertungen
           </Link>
         }
       />

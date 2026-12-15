@@ -28,7 +28,7 @@ export default async function PlayerRatingsPage({ params }: { params: Promise<{ 
     <>
       <PageHeader
         title={own ? "Meine Leistung" : player.name}
-        subtitle="Bewertungen nach dem Training"
+        subtitle="Bewertungen nach Training und Spiel"
         back={{ href: "/team/statistik?ansicht=leistung", label: "Statistik" }}
       />
       <div className="grid grid-cols-3 gap-2">
@@ -38,7 +38,7 @@ export default async function PlayerRatingsPage({ params }: { params: Promise<{ 
       </div>
       {trend && (
         <p className="text-sm text-stone-600">
-          Trend der letzten Trainings: <TrendBadge trend={trend} />
+          Trend der letzten Termine: <TrendBadge trend={trend} />
         </p>
       )}
 
@@ -52,11 +52,11 @@ export default async function PlayerRatingsPage({ params }: { params: Promise<{ 
             }))}
             domain={[1, 5]}
             formatY={(v) => `${v} ★`}
-            ariaLabel={`Sterne je Training von ${player.name}`}
+            ariaLabel={`Sterne je Termin von ${player.name}`}
           />
           <DataTable
             caption={`Bewertungen von ${player.name}`}
-            head={["Training", "Sterne"]}
+            head={["Termin", "Sterne"]}
             rows={ratings.map((r) => [formatDayShort(r.session.startsAt), String(r.stars)])}
           />
         </Card>
@@ -69,7 +69,7 @@ export default async function PlayerRatingsPage({ params }: { params: Promise<{ 
             <li key={r.id} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link href={`/termine/${r.sessionId}`} className="text-sm font-medium hover:underline">
-                  {formatDate(r.session.startsAt)}
+                  {r.session.title} · {formatDate(r.session.startsAt)}
                 </Link>
                 <Stars value={r.stars} className="text-lg" />
               </div>

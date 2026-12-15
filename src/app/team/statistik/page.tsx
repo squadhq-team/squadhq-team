@@ -15,7 +15,7 @@ const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 100)} 
 /**
  * Statistik (#30, #65):
  * - Beteiligung je Mitglied (Training, Spiele oder alle Termine), bereinigt um Verletzungen – für alle
- * - Leistung aus den Bewertungen nach dem Training – Trainer/Betreuer sehen alle, Spieler nur sich selbst
+ * - Leistung aus den Bewertungen nach Training und Spiel – Trainer/Betreuer sehen alle, Spieler nur sich selbst
  * - Top-Strafen (häufigste Katalogpositionen, ohne Namen) – für alle
  * - Kassenverlauf – nur, wer die ganze Kasse sehen darf (Trainer, Kassenwart)
  */
@@ -108,8 +108,8 @@ async function Performance({ user }: { user: Parameters<typeof getRatingOverview
     <Card>
       <p className="mb-2 text-xs text-stone-500">
         {seesAll
-          ? "Bewertungen nach dem Training (1–5 Sterne). Bewerten kannst du im Termin, sobald das Training begonnen hat. Jeder Spieler sieht nur seine eigenen Bewertungen."
-          : "Deine Bewertungen vom Trainer nach dem Training (1–5 Sterne), mit Notizen, woran du arbeiten kannst. Nur du und das Trainerteam sehen sie."}
+          ? "Bewertungen nach Training, Spiel oder Turnier (1–5 Sterne). Bewerten kannst du im Termin (Karte „Leistung bewerten“), sobald er begonnen hat und der Spieler als „Da“ eingetragen ist. Jeder Spieler sieht nur seine eigenen Bewertungen."
+          : "Deine Bewertungen vom Trainer nach Training und Spiel (1–5 Sterne), mit Notizen, woran du arbeiten kannst. Tippe auf deinen Namen für alle Notizen. Nur du und das Trainerteam sehen sie."}
       </p>
       {rows.length === 0 && <EmptyState>Keine Spieler im Kader.</EmptyState>}
       <ul className="divide-y divide-stone-100">

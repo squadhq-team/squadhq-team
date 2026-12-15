@@ -28,6 +28,9 @@ describe("ratingProblem (wann darf bewertet werden?)", () => {
 
   it("erlaubt 1 bis 5 Sterne für Anwesende nach einem Training, Notiz freiwillig", () => {
     for (const stars of [1, 2, 3, 4, 5]) expect(ratingProblem({ ...ok, stars }, NOW)).toBeNull();
+    // seit 15.12. auch nach Spiel und Turnier
+    expect(ratingProblem({ ...ok, eventType: "GAME" }, NOW)).toBeNull();
+    expect(ratingProblem({ ...ok, eventType: "TOURNAMENT" }, NOW)).toBeNull();
     expect(ratingProblem({ ...ok, note: "Laufwege verbessern" }, NOW)).toBeNull();
   });
 
@@ -43,8 +46,8 @@ describe("ratingProblem (wann darf bewertet werden?)", () => {
   it("nicht vor Beginn, nicht bei abgesagtem Training, nicht bei Spielen oder Feiern", () => {
     expect(ratingProblem({ ...ok, startsAt: new Date(NOW.getTime() + DAY) }, NOW)).toMatch(/begonnen/);
     expect(ratingProblem({ ...ok, cancelledAt: past }, NOW)).toMatch(/abgesagt/);
-    expect(ratingProblem({ ...ok, eventType: "GAME" }, NOW)).toMatch(/nach einem Training/);
-    expect(ratingProblem({ ...ok, eventType: "PARTY" }, NOW)).toMatch(/nach einem Training/);
+    expect(ratingProblem({ ...ok, eventType: "PARTY" }, NOW)).toMatch(/nach einem Training, Spiel oder Turnier/);
+    expect(ratingProblem({ ...ok, eventType: "OTHER" }, NOW)).toMatch(/nach einem Training, Spiel oder Turnier/);
   });
 
   it("Notiz höchstens 500 Zeichen (Leerzeichen am Rand zählen nicht)", () => {

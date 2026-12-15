@@ -133,7 +133,7 @@ export async function setAttendanceAction(formData: FormData) {
 }
 
 /**
- * #65: Spieler nach dem Training bewerten (Trainer, Betreuer). Ein Klick auf einen Stern speichert Sterne und Notiz,
+ * #65: Spieler nach Training oder Spiel bewerten (Trainer, Betreuer). Ein Klick auf einen Stern speichert Sterne und Notiz,
  * „0“ nimmt die Bewertung zurück.
  */
 export async function rateAction(formData: FormData) {

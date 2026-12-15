@@ -1,5 +1,5 @@
 /**
- * RatingService: Leistungsbewertung nach dem Training (#65).
+ * RatingService: Leistungsbewertung nach Training, Spiel oder Turnier (#65).
  * Trainer und Betreuer geben jedem anwesenden Spieler 1–5 Sterne und optional eine Notiz.
  * Sichtbarkeit (mayViewRatingsOf): Trainer/Betreuer sehen alle, ein Spieler nur seine eigenen,
  * ein Stellvertreter die seines Mitglieds. Jede Lesefunktion prüft das hier, nicht erst die Seite.
@@ -14,7 +14,7 @@ import { listRespondents, listSquad } from "./teamService";
 type Viewer = Pick<User, "id" | "role" | "teamId">;
 
 /**
- * Spieler bewerten (oder Bewertung ändern). Nur für Trainer/Betreuer, nur nach einem stattgefundenen Training
+ * Spieler bewerten (oder Bewertung ändern). Nur für Trainer/Betreuer, nur nach einem stattgefundenen Training/Spiel/Turnier
  * und nur für Spieler, die laut Anwesenheit dabei waren.
  */
 export async function ratePlayer(params: {
@@ -72,7 +72,7 @@ export async function removeRating(params: {
 }
 
 /**
- * Bewertungen eines Trainings, die `viewer` sehen darf: Trainer/Betreuer alle, sonst nur die eigene
+ * Bewertungen eines Termins, die `viewer` sehen darf: Trainer/Betreuer alle, sonst nur die eigene
  * und die der Mitglieder, für die er Stellvertreter ist.
  */
 export async function listVisibleRatingsForSession(viewer: User, sessionId: string) {

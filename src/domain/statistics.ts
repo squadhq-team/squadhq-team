@@ -1,5 +1,5 @@
 /**
- * Statistik (#30, #65): Leistungsbewertung nach dem Training, Top-Strafen und Kassenverlauf.
+ * Statistik (#30, #65): Leistungsbewertung nach Training und Spiel, Top-Strafen und Kassenverlauf.
  * Reine Rechenregeln ohne Datenbank, damit sie per Unit-Test prüfbar sind (tests/statistics.test.ts).
  * Die Beteiligungsquote steht bei den Strafen-Regeln (participationRate in src/domain/penalties.ts).
  */
@@ -10,12 +10,15 @@ export const RATING_MIN = 1;
 export const RATING_MAX = 5;
 /** Höchstlänge der Notiz zur Bewertung (Zeichen). */
 export const RATING_NOTE_MAX = 500;
-/** Termin-Typen, nach denen bewertet werden kann (Wunsch Team 16.11.: Leistung im Training). */
-export const RATABLE_EVENT_TYPES: EventType[] = ["TRAINING"];
+/**
+ * Termin-Typen, nach denen bewertet werden kann. Ursprünglich nur Training (16.11.),
+ * seit 15.12. auch Spiel und Turnier (Rückmeldung KiKo: Bewertung nach dem Spiel fehlte).
+ */
+export const RATABLE_EVENT_TYPES: EventType[] = ["TRAINING", "GAME", "TOURNAMENT"];
 
 /**
  * Darf diese Bewertung gespeichert werden? Liefert die Fehlermeldung oder null.
- * Bewertet wird nur nach einem stattgefundenen (begonnenen, nicht abgesagten) Training
+ * Bewertet wird nur nach einem stattgefundenen (begonnenen, nicht abgesagten) Training, Spiel oder Turnier
  * und nur, wer laut Anwesenheit dabei war. Sterne ganzzahlig 1–5, Notiz höchstens 500 Zeichen.
  */
 export function ratingProblem(
@@ -29,10 +32,10 @@ export function ratingProblem(
   },
   now: Date = new Date(),
 ): string | null {
-  if (!RATABLE_EVENT_TYPES.includes(params.eventType)) return "Bewerten kannst du nur nach einem Training.";
-  if (params.cancelledAt) return "Dieses Training wurde abgesagt.";
-  if (params.startsAt > now) return "Bewerten geht erst, wenn das Training begonnen hat.";
-  if (params.attendance !== "ATTENDING") return "Bewerten kannst du nur, wer beim Training dabei war.";
+  if (!RATABLE_EVENT_TYPES.includes(params.eventType)) return "Bewerten kannst du nur nach einem Training, Spiel oder Turnier.";
+  if (params.cancelledAt) return "Dieser Termin wurde abgesagt.";
+  if (params.startsAt > now) return "Bewerten geht erst, wenn der Termin begonnen hat.";
+  if (params.attendance !== "ATTENDING") return "Bewerten kannst du nur, wer beim Termin dabei war.";
   if (!Number.isInteger(params.stars) || params.stars < RATING_MIN || params.stars > RATING_MAX)
     return `Bitte ${RATING_MIN} bis ${RATING_MAX} Sterne wählen.`;
   if ((params.note?.trim().length ?? 0) > RATING_NOTE_MAX)

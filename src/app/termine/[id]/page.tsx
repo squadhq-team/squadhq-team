@@ -13,6 +13,7 @@ import { getAttendanceList } from "@/services/attendanceService";
 import { listPendingForSession } from "@/services/penaltyEngine";
 import { listRespondents } from "@/services/teamService";
 import { listVisibleRatingsForSession } from "@/services/ratingService";
+import { RATABLE_EVENT_TYPES } from "@/domain/statistics";
 import {
   Avatar,
   Badge,
@@ -49,7 +50,7 @@ const GROUPS = [
  * Termin-Details für alle: Zusatzinfos (#48), eigene Rückmeldung, wer kommt.
  * Trainer/Betreuer: Anwesenheit nach dem Termin bestätigen (REQ-ATT-02), Aufstellung bei Spielen (#29).
  * Trainer: Strafvorschläge freigeben (REQ-PEN-02).
- * Nach dem Training (#65): Trainer/Betreuer bewerten anwesende Spieler, Spieler sehen ihre eigene Bewertung.
+ * Nach Training, Spiel oder Turnier (#65): Trainer/Betreuer bewerten anwesende Spieler, Spieler sehen ihre eigene Bewertung.
  */
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireMember();
@@ -64,7 +65,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const manage = can(user, "termine.verwalten");
   const confirm = can(user, "anwesenheit.bestaetigen") && started && !session.cancelledAt;
   const isGame = session.type === "GAME" || session.type === "TOURNAMENT";
-  const ratable = session.type === "TRAINING" && started && !session.cancelledAt;
+  const ratable = RATABLE_EVENT_TYPES.includes(session.type) && started && !session.cancelledAt;
   const rater = ratable && can(user, "spieler.bewerten");
   const ratings = ratable ? await listVisibleRatingsForSession(user, session.id) : [];
   const ratingOf = (playerId: string) => ratings.find((r) => r.playerId === playerId);
