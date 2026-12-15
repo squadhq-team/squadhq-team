@@ -1,15 +1,15 @@
 # Testfallkatalog SquadHQ
 
-Stand 15.12.2026 (neu: Regressionstests zu Nutzertest und Vortest, AT-14 bis AT-19, UT-08). Alle Testfälle sind automatisiert, laufen bei jedem Pull Request in der CI und lassen sich jederzeit
+Stand 15.12.2026 (neu: Regressionstests zu Nutzertest und Vortest, AT-14 bis AT-20, UT-08, UT-09). Alle Testfälle sind automatisiert, laufen bei jedem Pull Request in der CI und lassen sich jederzeit
 mit demselben Ergebnis wiederholen. Ergebnisse der Läufe: [akzeptanzkriterien.md](akzeptanzkriterien.md#testergebnisse-p5-23112026).
 
 ## Drei Ebenen
 
 | Ebene | Was wird geprüft | Werkzeug | Dateien | Anzahl | Starten |
 |---|---|---|---|---|---|
-| 1 Unit | einzelne Fachregeln als reine Funktionen, ohne Datenbank und Browser | Vitest | `tests/*.test.ts` | 127 | `npm test` |
+| 1 Unit | einzelne Fachregeln als reine Funktionen, ohne Datenbank und Browser | Vitest | `tests/*.test.ts` | 138 | `npm test` |
 | 2 Komponente | ein ganzer Ablauf über die Services gegen eine echte, leere PostgreSQL-Datenbank (inkl. Audit-Log-Trigger und Prüfregeln) | Vitest | `tests/*.db.test.ts` | 31 | `RUN_DB_TESTS=1 npm test` |
-| 3 Akzeptanz | Kernabläufe aus Sicht von Trainer, Spieler und Kassenwart im echten Browser (Handy-Ansicht) gegen die gebaute App | Playwright | `tests/e2e/akzeptanz.spec.ts` | 19 | `npm run test:e2e` |
+| 3 Akzeptanz | Kernabläufe aus Sicht von Trainer, Spieler und Kassenwart im echten Browser (Handy-Ansicht) gegen die gebaute App | Playwright | `tests/e2e/akzeptanz.spec.ts` | 20 | `npm run test:e2e` |
 
 **Wiederholbarkeit:** Jeder Lauf beginnt mit demselben Ausgangszustand. Unit-Tests haben keinen Zustand. Komponententests
 legen ihr eigenes Team mit zufälligem Namen an (`tests/helpers/testTeam.ts`). Vor den Akzeptanztests wird die
@@ -48,6 +48,7 @@ Sprache Deutsch, Zeitzone Berlin. Die Testfälle bauen aufeinander auf und laufe
 | AT-17 | #76 | Kai legt den Beitrag „Trikotwäsche“ über 5 € an und bucht bei Sam über den Knopf „Teilzahlung“ 2 € bar | Forderung zeigt „Teilweise bezahlt“, 3,00 € offen „von 5,00 €“ |
 | AT-18 | #77 | Tina öffnet die Team-Seite und klickt „Code ändern …“, dann „Ja, neuen Code erzeugen“ | „Ja, neuen Code erzeugen“ erst nach dem Aufklappen sichtbar, mit Hinweis „… funktionieren danach nicht mehr“; Meldung „Neuer Team-Code erstellt …“; Code in der Datenbank ist ein anderer |
 | AT-19 | Vortest P4, P13 | Tina legt das Sonntagstraining um 10:00 mit „Treffen (Minuten vorher)“ = 15 an; öffnet beim Mitglied Pia „Verwalten“ | Termin zeigt Treffen 09:45; kein direkter Knopf „Trainer“, erst nach „Zum Trainer machen …“ erscheint „Ja, Pia zum Trainer machen“ |
+| AT-20 | #78 | Tina legt ein Spiel gegen TSV Altenholz an, lädt den Kalender herunter und öffnet die Saison-Übersicht; Kai lädt die Forderungen als Excel und öffnet den Bericht; Sam ruft den Excel-Export auf | Kalenderdatei (`text/calendar`) enthält Spiel und Sonntagstraining, Termin-Seite verlinkt den Einzel-Export; Saison-Seite „Saison 2026/27“ zeigt „gegen TSV Altenholz“; CSV mit Kopfzeile „Mitglied;Art;Bezeichnung“ und „Trikotwäsche“; Bericht mit Knopf „Drucken / als PDF speichern“; Sam bekommt keine Kassendatei |
 
 ## Ebene 2: Komponententests (mit Datenbank)
 
@@ -72,8 +73,9 @@ Sprache Deutsch, Zeitzone Berlin. Die Testfälle bauen aufeinander auf und laufe
 | UT-06 | `statistics.test.ts` | #65, AK10, AK11 | Sterne 0/6/3,5; Bewertungen über mehrere Wochen; Rollen Spieler/Elternteil | ungültige Sterne abgelehnt; Schnitt und Trend ab 4 Bewertungen; Spieler sieht nur die eigenen | 21 |
 | UT-07 | `erinnerungen.test.ts` | #26 | Mitglieder mit und ohne Mail, abgeschaltet, Testkonto | Mail nur an die richtigen Adressen, je Adresse eine; Text nennt Termin, Frist, Link | 6 |
 | UT-08 | `nutzertestHinweise.test.ts` | #73, #74 | Termine 30 Min. vorbei, genau jetzt, in 10 Min., abgesagt; Profile ohne Position/Nummer, Position nur aus Leerzeichen, Trainer | begonnene, nicht abgesagte Termine „laufen gerade“, Reihenfolge bleibt; Lücken „Position“, „Rückennummer“; Trainer und Eltern ohne Hinweis; P4: Treffen 15 Min. vorher, Frist 3 h vorher bzw. bei kurzfristigen Terminen der Beginn; P14: Minuszeichen „−“ | 15 |
+| UT-09 | `export.test.ts` | #78 | Spiel mit Ort „Sportplatz, Kunstrasen“, Treffen, abgesagt; CSV mit Umlauten, Semikolon, „=SUMME(A1)“, −18 €; Daten am 30.06./01.07. | `.ics` mit Beginn/Ende in UTC, maskierten Zeichen, Zeilen ≤ 75 Zeichen, Status CANCELLED; CSV mit BOM, `;`, Formel entschärft, „-18,00“; Saison 2026/27 bzw. 2027/28 ab 1. Juli 00:00 deutscher Zeit | 11 |
 
-Gesamt: 127 Unit-Tests, 31 Komponententests, 19 Akzeptanztests (177).
+Gesamt: 138 Unit-Tests, 31 Komponententests, 20 Akzeptanztests (189).
 
 ## Weitere Prüfungen bei jedem Pull Request
 

@@ -6,7 +6,7 @@ import { countResponses, listPast, listUpcoming, splitRunning } from "@/services
 import { listRespondents, listSquad } from "@/services/teamService";
 import { EventCard } from "@/components/EventCard";
 import { RunningEvents } from "@/components/RunningEvents";
-import { Badge, ButtonLink, Card, EmptyState, PageHeader, Tabs, eventTone } from "@/components/ui";
+import { Badge, ButtonLink, Card, EmptyState, PageHeader, Tabs, btn, eventTone } from "@/components/ui";
 
 /** Terminübersicht für alle (REQ-ATT-01/02): kommende Termine mit 1-Klick-Zusage, vergangene zum Nachsehen bzw. Bestätigen. */
 export default async function EventsPage({ searchParams }: { searchParams: Promise<{ typ?: string }> }) {
@@ -35,6 +35,17 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           </ButtonLink>
         </div>
       )}
+      {/* #78 (Nutzertest): Kalender-Export und Saison-Übersicht */}
+      <div className="grid grid-cols-2 gap-2">
+        {/* Datei-Download aus einem Route Handler, deshalb <a> statt <Link> (keine Seite) */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/termine/kalender" className={`${btn.secondary} py-2 text-center`}>
+          In meinen Kalender
+        </a>
+        <Link href="/termine/saison" className={`${btn.secondary} py-2 text-center`}>
+          Saison-Übersicht
+        </Link>
+      </div>
       <Tabs
         active={type ?? "ALLE"}
         items={[

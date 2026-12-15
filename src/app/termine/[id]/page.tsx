@@ -108,6 +108,12 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           {session.notes && <Row label="Notiz" value={session.notes} />}
           <Row label="Erstellt von" value={session.createdBy.name} />
         </dl>
+        {/* #78 (Nutzertest): einzelnen Termin in den Handy-Kalender übernehmen */}
+        <div className="border-t border-stone-100 px-4 py-3">
+          <a href={`/termine/kalender?id=${session.id}`} className="text-sm font-medium text-brand-700 hover:underline">
+            In meinen Kalender übernehmen
+          </a>
+        </div>
         {manage && (
           <div className="border-t border-stone-100 px-4 py-3">
             <ButtonLink href={`/termine/${session.id}/bearbeiten`} variant="secondary" className="w-full">

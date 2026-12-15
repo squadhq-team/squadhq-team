@@ -42,7 +42,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Hauptnavigation"
-      className="bottom-safe fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white/95 backdrop-blur md:hidden"
+      className="bottom-safe fixed inset-x-0 bottom-0 z-20 border-t print:hidden border-stone-200 bg-white/95 backdrop-blur md:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {AREAS.map(({ href, label, Icon }) => {

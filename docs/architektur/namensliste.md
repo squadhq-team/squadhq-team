@@ -25,12 +25,14 @@
 | 3 Services | Statistik | StatsService | `src/services/statsService.ts` |
 | 3 Services | Leistungsbewertung | RatingService | `src/services/ratingService.ts` |
 | 3 Services | Benachrichtigungen | PushService, ReminderService, MailService | `src/services/pushService.ts`, `src/services/reminderService.ts`, `src/services/mailService.ts`, Service Worker `public/sw.js` |
+| 3 Services | Kalender-, Kassen-Export, Saison | ExportService | `src/services/exportService.ts` |
 | 3 Services | Protokollierung | AuditService | `src/services/auditService.ts` |
 | 4 Fachlogik | Rechte | Permissions | `src/domain/permissions.ts` |
 | 4 Fachlogik | Regelverwaltung | Penalties | `src/domain/penalties.ts` |
 | 4 Fachlogik | Spielplan-Import | Ics | `src/domain/ics.ts` |
 | 4 Fachlogik | Erinnerungs-Empfänger | Reminders | `src/domain/reminders.ts` |
 | 4 Fachlogik | Statistik-Regeln | Statistics | `src/domain/statistics.ts` |
+| 4 Fachlogik | Export-Formate (Kalender, Excel), Saison-Grenzen | Export | `src/domain/export.ts` |
 | 4 Fachlogik | Termin-Regeln (Treffen in Minuten, Standard-Frist) | Termine | `src/domain/termine.ts` |
 | 4 Fachlogik | Hinweise auf der Startseite („Läuft gerade“, Profil-Lücken) | StartHinweise | `src/domain/startHinweise.ts` |
 | 5 Datenzugriff | Datenbankzugriff | Prisma Client | `src/lib/db.ts` |

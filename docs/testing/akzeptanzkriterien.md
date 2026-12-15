@@ -120,6 +120,11 @@ Zähler, P11 Text für den Kassenwart, P13 „Trainer“ nur mit Rückfrage, P14
 Minuszeichen, P15 Beschriftungen für Felder mit nur Platzhalter. P10 und P12 betrafen nur das Testmaterial. Neuer Stand:
 127 Unit-, 31 Komponenten- und 19 Akzeptanztests (AT-19 neu, AT-08 prüft die Bestätigung), **177 von 177 bestanden**.
 
+**Nachtrag 15.12.2026, Backlog aus dem Nutzertest (#78):** Kalender-Export (alle Termine oder ein Termin als `.ics`),
+Kasse als Excel (Forderungen, Kassenbuch als CSV) und als PDF (Kassenbericht zum Drucken), Saison-Übersicht aller
+Spiele (1. Juli bis 30. Juni). Neuer Stand: 138 Unit-, 31 Komponenten- und 20 Akzeptanztests (UT-09, AT-20 neu),
+**189 von 189 bestanden**. Keine Schemaänderung.
+
 ## Testergebnisse P5 (23.11.2026)
 
 Lauf am 23.11.2026 auf dem Stand des Pull Requests „P5: Akzeptanztests, Testfallkatalog, Reviews, Defekte D-02 bis
