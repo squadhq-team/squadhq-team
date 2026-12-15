@@ -89,13 +89,13 @@ Seit P6 haben wir alle Hinweise und Wünsche umgesetzt. Eine neue Rückmeldung d
 
 Zum Schluss unsere Reflexion.
 
-Gut lief vor allem, dass wir früh mit einem echten Team gesprochen haben. Die Anforderungen kommen aus Interviews und aus dem echten Strafenkatalog des Vereins und nicht aus Annahmen. Gut war auch der klare Schnitt: Wir haben erst die sechs MVPs fertig gebaut und danach die weiteren Features. Die Tests auf drei Ebenen laufen automatisch in der CI, und weil die App früh online war, konnten wir mit realen Personen testen.
+Gut lief vor allem, dass wir früh mit einem echten Team gesprochen haben. Die Anforderungen kommen aus Interviews und aus dem echten Strafenkatalog des Vereins und nicht aus Annahmen. Gut war auch der klare Schnitt: Wir haben erst die sechs MVPs fertig gebaut und danach die weiteren Features. Die Tests auf drei Ebenen laufen automatisch in der CI, und die App lief seit P3 durchgehend live.
 
-Schlecht lief: Zu P3 haben wir die Testläufe nicht schriftlich festgehalten und mussten sie später nachholen. Nach P3 passten Diagramme und Code nicht mehr genau zusammen. Reviews hatten erst ab P5 einen festen Ablauf. Im Nutzertest war das Protokoll teilweise lückenhaft, einzelne Uhrzeiten passen nicht zur Reihenfolge. Und das Deployment lösen wir bis heute von Hand aus.
+Was wir verbessern würden, sind die Nutzertests. Damit haben wir erst am Ende begonnen, am 8. Dezember. Alles fand an einem Tag statt, und Trainer und Spieler hatten nicht viel Zeit. Dadurch war das Protokoll teilweise lückenhaft.
 
-Anders machen würden wir deshalb: Testbericht und Review ab dem ersten Pull Request, eine gemeinsame Namensliste für alle Diagramme von Anfang an, den Nutzertest früher und mit einem Pilotlauf und Zeitstempeln, ein automatisches Deployment nach jedem Merge und die Regel „erst Fehler, dann Features“ von Sprint 1 an.
+Anders machen würden wir deshalb: früher mit Nutzertests beginnen, am besten schon mit dem Prototyp, und die Tests auf mehrere Termine verteilen, damit alle genug Zeit haben. So wird auch das Protokoll vollständig.
 
-Unsere wichtigste Lehre: früh echte Nutzer einbinden und die Qualität von Beginn an messbar machen.
+Unsere wichtigste Lehre: mit echten Nutzern früh und regelmäßig testen, nicht erst am Ende.
 
 ## Folie 9: Übergabe
 
